@@ -116,7 +116,7 @@ async fn save_field(app: &mut App, dir: &Path, name: &str) {
 async fn flow(app: &mut App, dir: &Path) {
     let new_year = |index| Play::Campaign { id: CampaignId::NewYear, index };
     app.start(new_year(0));
-    advance(app, 0.9);
+    advance(app, 0.45);
     save_field(app, dir, "flow-intro").await;
     advance(app, 12.0);
     app.overlay = Overlay::Pause;

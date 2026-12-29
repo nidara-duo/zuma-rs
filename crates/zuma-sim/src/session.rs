@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::scoring;
 use crate::types::{GameMode, Stats};
 
-pub const START_LIVES: u32 = 3;
+pub const START_LIVES: u32 = 5;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Session {
@@ -78,7 +78,7 @@ mod tests {
         assert_eq!(s.award_lives(49_999), 0);
         assert_eq!(s.award_lives(120_000), 2);
         assert_eq!(s.award_lives(120_000), 0);
-        assert_eq!(s.lives, 5);
+        assert_eq!(s.lives, START_LIVES + 2);
         assert_eq!(s.level_lost(&Stats::default()), Progress::Retry);
         // Счёт откатился ниже порога и снова вырос — вторая жизнь не положена.
         assert_eq!(s.award_lives(60_000), 0);
@@ -88,8 +88,9 @@ mod tests {
     #[test]
     fn adventure_ends_after_last_life() {
         let mut s = Session::new(GameMode::Adventure);
-        assert_eq!(s.level_lost(&Stats::default()), Progress::Retry);
-        assert_eq!(s.level_lost(&Stats::default()), Progress::Retry);
+        for _ in 1..START_LIVES {
+            assert_eq!(s.level_lost(&Stats::default()), Progress::Retry);
+        }
         assert_eq!(s.level_lost(&Stats::default()), Progress::GameOver);
         assert_eq!(Session::new(GameMode::Survival).level_lost(&Stats::default()), Progress::GameOver);
     }

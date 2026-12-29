@@ -227,16 +227,17 @@ impl Ui {
         let over = enabled && self.hover(r);
         let pressed = over && self.down;
         let x = if pressed { 377.0 } else if over { 197.0 } else { 17.0 };
-        let tint = if enabled { WHITE } else { Color::new(0.55, 0.58, 0.60, 0.85) };
+        let tint = if enabled { WHITE } else { Color::new(0.50, 0.54, 0.56, 1.0) };
         three_slice(&tex.menu, Rect::new(x, 532.0, 160.0, 58.0), 26.0, r, tint);
         let arrow = matches!(label, "<" | ">");
         let face = if arrow { Face::Body } else { Face::Title };
-        let mut size = r.h * if arrow { 0.56 } else { 0.46 };
+        let ratio = if arrow { 0.56 } else if r.h <= 42.0 { 0.50 } else { 0.46 };
+        let mut size = r.h * ratio;
         let width = self.measure(label, size, face).max(1.0);
-        let pad = (r.h * 0.65).min(r.w * 0.34);
+        let pad = (r.h * 0.62).min(r.w * 0.34);
         size *= ((r.w - pad) / width).min(1.0);
         let color = if enabled { CREAM } else { DIM };
-        let y = r.y + r.h * 0.5 + size * if arrow { 0.32 } else { 0.30 } - r.h * 0.02;
+        let y = r.y + r.h * 0.5 + size * if arrow { 0.32 } else { 0.28 } - r.h * 0.01;
         self.text(label, vec2(r.x + r.w / 2.0, y), size, face, color, Align::Center);
         let hit = over && self.clicked;
         if hit {
@@ -312,7 +313,7 @@ impl Ui {
         let (_, hit) = self.area(Rect::new(at.x, at.y - 26.0, width, 52.0));
         *value ^= hit;
         let x = if *value { 9.0 } else { 84.0 };
-        sprite(&tex.menu, Rect::new(x, 462.0, 62.0, 58.0), at + vec2(26.0, 0.0), vec2(52.0, 48.0), 0.0, WHITE);
+        sprite(&tex.menu, Rect::new(x, 462.0, 62.0, 58.0), at + vec2(26.0, 0.0), vec2(52.0, 52.0 * 58.0 / 62.0), 0.0, WHITE);
         self.text(label, at + vec2(66.0, 8.0), 26.0, Face::Body, CREAM, Align::Left);
         hit
     }

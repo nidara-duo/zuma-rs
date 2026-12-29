@@ -395,8 +395,12 @@ impl Game {
         } else {
             self.board.frog.dir
         };
-        if self.board.accuracy_ticks > 0 && matches!(self.board.phase, Phase::Playing) {
-            self.draw_laser(tex, dir);
+        if matches!(self.board.phase, Phase::Playing) {
+            if self.board.accuracy_ticks > 0 {
+                self.draw_laser(tex, dir);
+            } else {
+                self.draw_aim_dots(tex, dir);
+            }
         }
         self.draw_frog(tex, frog, dir);
         for b in &self.board.bullets {
@@ -523,6 +527,29 @@ impl Game {
         sprite(&tex.glow, Rect::new(0.0, 0.0, 64.0, 64.0), to, Vec2::splat(34.0), 0.0, fade(color, a));
     }
 
+    /// Мягкий пунктир направления выстрела: помогает целиться без бонуса точности.
+    fn draw_aim_dots(&self, tex: &Textures, dir: Vec2) {
+        let (end, _) = self.board.aim_ray(dir);
+        let from = to_screen(self.board.frog.pos + dir * 48.0);
+        let to = to_screen(end);
+        let dist = from.distance(to).min(230.0);
+        if dist < 24.0 {
+            return;
+        }
+        let color = TINTS[self.board.frog.current as usize];
+        let glow = Rect::new(0.0, 0.0, 64.0, 64.0);
+        let step = 30.0;
+        let mut d = 22.0;
+        while d < dist {
+            let t = d / dist;
+            let a = (1.0 - t) * 0.42 + 0.08;
+            let at = from + dir * d;
+            sprite(&tex.glow, glow, at, Vec2::splat(16.0), 0.0, fade(color, a * 0.65));
+            draw_circle(at.x, at.y, 3.0 * (1.0 - 0.3 * t), fade(CREAM, a));
+            d += step;
+        }
+    }
+
     fn draw_frog(&self, tex: &Textures, at: Vec2, dir: Vec2) {
         let frog = &self.board.frog;
         let kick = (1.0 - frog.since_fire as f32 / RECOIL).max(0.0);
@@ -532,11 +559,14 @@ impl Game {
         let body = at - dir * 10.0 * kick;
         sprite(&tex.frog, cell(162.0, 162.0), at, size, angle, WHITE);
         sprite(&tex.frog, cell(0.0, 0.0), body, size, angle, WHITE);
-        let tongue = body + dir * (25.0 - 40.0 * kick);
-        sprite(&tex.frog, cell(162.0, 0.0), tongue, size, angle, WHITE);
-        // До начала игры во рту пусто: цвета ещё не известны.
-        let armed = matches!(self.board.phase, Phase::Playing);
+        // Шар подаётся на язык, как только первые шары выкатились на поле;
+        // во время короткой заставки язык спрятан, чтобы рот не пустовал.
+        let armed = matches!(self.board.phase, Phase::Playing)
+            || (matches!(self.board.phase, Phase::Rolling)
+                && self.board.curves.iter().any(|c| c.balls.len() >= 4));
         if armed {
+            let tongue = body + dir * (25.0 - 40.0 * kick);
+            sprite(&tex.frog, cell(162.0, 0.0), tongue, size, angle, WHITE);
             draw_ball(tex, frog.current, 24.0, body + dir * (35.0 - 40.0 * kick), angle);
             // Самоцвет на спине виден сквозь отверстие в верхнем слое.
             let src = Rect::new(234.0 + 15.0 * f32::from(frog.next), 633.0, 15.0, 15.0);
@@ -576,10 +606,10 @@ impl Game {
             let shown = if lives > 3 { 1 } else { lives };
             for i in 0..shown {
                 let x = if lives > 3 { 64.0 } else { 60.0 + 37.0 * i as f32 };
-                sprite(&tex.hud, icon, vec2(x, 21.0), vec2(33.0, 30.0), 0.0, WHITE);
+                sprite(&tex.hud, icon, vec2(x, 22.0), vec2(33.0, 30.0), 0.0, WHITE);
             }
             if lives > 3 {
-                ui.text(&format!("× {lives}"), vec2(88.0, 29.0), 24.0, Face::Title, CREAM, Align::Left);
+                ui.text(&format!("× {lives}"), vec2(88.0, 30.0), 24.0, Face::Title, CREAM, Align::Left);
             }
         }
         let badge = match &self.play {
@@ -597,13 +627,13 @@ impl Game {
         };
         let mut badge_size = 20.0;
         badge_size *= (78.0 / ui.measure(&badge, badge_size, Face::Title).max(1.0)).min(1.0);
-        ui.text(&badge, vec2(457.0, 16.0 + badge_size * 0.30), badge_size, Face::Title, CREAM, Align::Center);
+        ui.text(&badge, vec2(459.0, 16.5 + badge_size * 0.31), badge_size, Face::Title, CREAM, Align::Center);
 
         let color = if self.beaten { GOLD } else { CREAM };
         let score = number(self.shown_score.round() as u32);
         let mut score_size = 24.0;
         score_size *= (130.0 / ui.measure(&score, score_size, Face::Body).max(1.0)).min(1.0);
-        ui.text(&score, vec2(640.0, 15.5 + score_size * 0.35), score_size, Face::Body, color, Align::Center);
+        ui.text(&score, vec2(640.0, 16.5 + score_size * 0.34), score_size, Face::Body, color, Align::Center);
 
         let full = self.board.target_reached.is_some();
         let part = self.board.gauge();

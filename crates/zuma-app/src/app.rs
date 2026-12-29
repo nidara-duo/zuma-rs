@@ -498,6 +498,7 @@ impl App {
         {
             self.profile.greeted = true;
             self.storage.store_profile(&self.profile);
+            self.fx = Fx::default();
             self.screen = Screen::Menu;
         }
     }
@@ -528,15 +529,15 @@ impl App {
                 .ui
                 .measure(&name, 23.0, Face::Title)
                 .max(self.ui.measure(&score_line, 19.0, Face::Body))
-                .clamp(140.0, 340.0)
-                + 28.0;
-            let badge = Rect::new(r.x + r.w + 18.0, r.y + 6.0, badge_w, 56.0);
-            draw_rectangle(badge.x, badge.y, badge.w, badge.h, Color::new(0.02, 0.05, 0.14, 0.72));
-            draw_rectangle_lines(badge.x, badge.y, badge.w, badge.h, 2.0, fade(GOLD, 0.65));
-            let mut title_size = 23.0;
-            title_size *= ((badge.w - 24.0) / self.ui.measure(&name, title_size, Face::Title).max(1.0)).min(1.0);
-            self.ui.text(&name, vec2(badge.x + 14.0, badge.y + 25.0), title_size, Face::Title, GOLD, Align::Left);
-            self.ui.text(&score_line, vec2(badge.x + 14.0, badge.y + 47.0), 19.0, Face::Body, CREAM, Align::Left);
+                .clamp(150.0, 340.0)
+                + 32.0;
+            let badge = Rect::new(r.x + r.w + 18.0, r.y + 4.0, badge_w, 60.0);
+            draw_rectangle(badge.x, badge.y, badge.w, badge.h, Color::new(0.04, 0.16, 0.18, 0.88));
+            draw_rectangle_lines(badge.x, badge.y, badge.w, badge.h, 2.5, fade(GOLD, 0.85));
+            let mut title_size = 22.0;
+            title_size *= ((badge.w - 28.0) / self.ui.measure(&name, title_size, Face::Title).max(1.0)).min(1.0);
+            self.ui.text(&name, vec2(badge.x + 16.0, badge.y + 28.0), title_size, Face::Title, GOLD, Align::Left);
+            self.ui.text(&score_line, vec2(badge.x + 16.0, badge.y + 51.0), 19.0, Face::Body, CREAM, Align::Left);
             slot = 1;
         }
         if self.ui.button(&self.tex, big(slot), "Новогодние уровни", true) {
@@ -645,7 +646,7 @@ impl App {
         let mut size = 22.0;
         size *= ((r.w - 22.0) / self.ui.measure(title, size, Face::Title).max(1.0)).min(1.0);
         let color = if !open { DIM } else if over || chosen { GOLD } else { CREAM };
-        let at = vec2(r.x + r.w / 2.0, r.y + r.h - 11.0);
+        let at = vec2(r.x + r.w / 2.0, r.y + r.h - 12.0);
         self.ui.text(title, at, size, Face::Title, color, Align::Center);
         if !corner.is_empty() {
             let w = self.ui.measure(corner, 18.0, Face::Body) + 16.0;
@@ -691,6 +692,12 @@ impl App {
                 let starts: Vec<usize> =
                     (0..self.lib.classic.len()).filter(|&i| self.lib.classic[i].step == 0).collect();
                 let total_stages = starts.len();
+                let cols = if total_stages <= 12 { 4 } else { 5 };
+                let (cw, ch, sx, sy, y0) = if cols == 4 {
+                    (280.0, 162.0, 300.0, 178.0, 98.0)
+                } else {
+                    (220.0, 152.0, 240.0, 176.0, 100.0)
+                };
                 for (stage, &index) in starts.iter().enumerate() {
                     // Показываем карту, которой в стадии ещё не было раньше.
                     let end = starts.get(stage + 1).copied().unwrap_or(self.lib.classic.len());
@@ -701,11 +708,11 @@ impl App {
                     let open = index < unlocked;
                     let corner = if open { format!("уровней: {}", end - index) } else { "закрыта".into() };
                     let title = format!("Стадия {}", stage + 1);
-                    let (row, col) = (stage / 5, stage % 5);
-                    let in_row = (total_stages - row * 5).min(5);
-                    let row_w = in_row as f32 * 240.0 - 20.0;
+                    let (row, col) = (stage / cols, stage % cols);
+                    let in_row = (total_stages - row * cols).min(cols);
+                    let row_w = in_row as f32 * sx - (sx - cw);
                     let x0 = (W - row_w) * 0.5;
-                    let r = Rect::new(x0 + 240.0 * col as f32, 100.0 + 176.0 * row as f32, 220.0, 152.0);
+                    let r = Rect::new(x0 + sx * col as f32, y0 + sy * row as f32, cw, ch);
                     if self.card(r, Card { id: &map, title: &title, corner: &corner, open, chosen: false }, &mut budget) {
                         chosen = Some(index);
                     }
@@ -753,13 +760,15 @@ impl App {
         }
         // Переключатель страниц по центру оставшегося места под сеткой карт (230..784).
         let (y, pag_mid) = (652.0, 507.0);
-        if self.ui.button(&self.tex, Rect::new(pag_mid - 176.0, y, 60.0, 48.0), "<", self.page > 0) {
+        if self.ui.button(&self.tex, Rect::new(pag_mid - 196.0, y, 60.0, 48.0), "<", self.page > 0) {
             self.page -= 1;
         }
         let text = if self.page == 0 { "Новогодние" } else { self.lib.classic_title };
         let label = format!("{text}  {}/{pages}", self.page + 1);
-        self.ui.text(&label, vec2(pag_mid, y + 32.0), 24.0, Face::Title, CREAM, Align::Center);
-        if self.ui.button(&self.tex, Rect::new(pag_mid + 116.0, y, 60.0, 48.0), ">", self.page + 1 < pages) {
+        let mut pag_size = 24.0;
+        pag_size *= (248.0 / self.ui.measure(&label, pag_size, Face::Title).max(1.0)).min(1.0);
+        self.ui.text(&label, vec2(pag_mid, y + 32.0), pag_size, Face::Title, CREAM, Align::Center);
+        if self.ui.button(&self.tex, Rect::new(pag_mid + 136.0, y, 60.0, 48.0), ">", self.page + 1 < pages) {
             self.page += 1;
         }
 
@@ -793,9 +802,10 @@ impl App {
             let at = vec2(mid, 354.0 + 22.0 * i as f32);
             self.ui.text(line, at, size, Face::Body, CREAM, Align::Center);
         }
+        draw_rectangle(mid - 166.0, 386.0, 332.0, 1.5, fade(GOLD, 0.35));
         let play = self.gauntlet_play();
         let table = self.profile.tables.get(&play.table_key()).cloned().unwrap_or_default();
-        self.ui.text("Лучшие результаты", vec2(mid, 412.0), 25.0, Face::Title, GOLD, Align::Center);
+        self.ui.text("Лучшие результаты", vec2(mid, 414.0), 25.0, Face::Title, GOLD, Align::Center);
         if table.is_empty() {
             self.ui.text("Пока пусто — ставьте первый!", vec2(mid, 452.0), 21.0, Face::Body, CREAM, Align::Center);
         }
@@ -857,7 +867,7 @@ impl App {
         if matches!(self.tab, Tab::Survival | Tab::Practice) {
             let count = self.lib.maps.len();
             let (left_x, right_x, name_mid, max_name_w) = if self.tab == Tab::Practice {
-                (154.0, 564.0, 386.0, 330.0)
+                (150.0, 554.0, 379.0, 324.0)
             } else {
                 (390.0, 834.0, W / 2.0, 360.0)
             };
@@ -873,7 +883,7 @@ impl App {
             self.ui.text(&name, vec2(name_mid, 234.0), name_size, Face::Title, GOLD, Align::Center);
             if self.tab == Tab::Practice {
                 for (i, label) in RANKS.into_iter().enumerate() {
-                    let r = Rect::new(642.0 + 123.0 * i as f32, 205.0, 115.0, 40.0);
+                    let r = Rect::new(628.0 + 127.0 * i as f32, 205.0, 119.0, 40.0);
                     if self.choice(r, label, self.rank == i) {
                         self.rank = i;
                     }
@@ -946,12 +956,12 @@ impl App {
         } else if self.ui.clicked {
             self.editing_name = false;
         }
-        draw_rectangle(field.x, field.y, field.w, field.h, Color::new(0.02, 0.05, 0.05, 0.8));
-        let edge = if self.editing_name { GOLD } else if over { CREAM } else { DIM };
+        draw_rectangle(field.x, field.y, field.w, field.h, Color::new(0.03, 0.09, 0.10, 0.88));
+        let edge = if self.editing_name { GOLD } else if over { CREAM } else { fade(GOLD, 0.55) };
         draw_rectangle_lines(field.x, field.y, field.w, field.h, 3.0, edge);
         let caret = if self.editing_name && self.time % 1.0 < 0.5 { "|" } else { "" };
         let text = format!("{}{caret}", self.profile.player);
-        self.ui.text(&text, vec2(field.x + 16.0, field.y + 34.0), 27.0, Face::Body, CREAM, Align::Left);
+        self.ui.text(&text, vec2(field.x + 16.0, field.y + 33.0), 27.0, Face::Body, CREAM, Align::Left);
         let note = "Под этим именем записываются рекорды";
         self.ui.text(note, vec2(field.x, field.y + 72.0), 19.0, Face::Body, DIM, Align::Left);
         self.edit_name();
@@ -1019,7 +1029,8 @@ impl App {
             self.ui.text(name, vec2(764.0, y), 23.0, Face::Body, GOLD, Align::Left);
             self.ui.text(what, vec2(900.0, y), 23.0, Face::Body, CREAM, Align::Left);
         }
-        self.ui.text("Как набрать больше очков", vec2(W / 2.0, 396.0), 32.0, Face::Title, GOLD, Align::Center);
+        draw_rectangle(160.0, 362.0, 960.0, 1.5, fade(GOLD, 0.35));
+        self.ui.text("Как набрать больше очков", vec2(W / 2.0, 398.0), 32.0, Face::Title, GOLD, Align::Center);
         let tips = [
             "Собирайте три и больше шаров одного цвета. Заполните шкалу — новые шары перестанут выкатываться.",
             "Комбо: если после взрыва сошлись одинаковые шары, взорвутся и они. Каждая ступень комбо — ещё +100.",

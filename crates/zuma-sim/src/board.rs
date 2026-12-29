@@ -11,14 +11,14 @@ use crate::rng::Rng;
 use crate::scoring;
 use crate::types::*;
 
-pub const INTRO_TICKS: u32 = 170;
+pub const INTRO_TICKS: u32 = 95;
 /// Минимальная пауза между выстрелами: лягушка подаёт следующий шар.
-const RELOAD_TICKS: u32 = 18;
+const RELOAD_TICKS: u32 = 12;
 /// Сколько тиков помним клик, сделанный во время перезарядки.
 const FIRE_BUFFER: u32 = 14;
 const MUZZLE: f32 = 30.0;
 const ACCURACY_TICKS: u32 = 2000;
-const ACCURACY_SPEED: f32 = 15.0;
+const ACCURACY_SPEED: f32 = 17.0;
 const COIN_LIFETIME: u32 = 1000;
 const COIN_COOLDOWN: u32 = 1000;
 const ANTI_STALL_TICKS: u32 = 3000;
@@ -212,7 +212,7 @@ impl Board {
         match self.phase {
             Phase::Intro { ref mut tick } => {
                 *tick += 1;
-                if *tick >= INTRO_TICKS || (input.fire && *tick > 20) {
+                if *tick >= INTRO_TICKS || (input.fire && *tick > 10) {
                     self.phase = Phase::Rolling;
                     events.push(SimEvent::RollStarted);
                 }
@@ -619,7 +619,7 @@ impl Board {
             self.target_reached = Some(now);
             for curve in &mut self.curves {
                 curve.spawning_stopped = true;
-                if curve.percent_full() > 50 {
+                if curve.percent_full() > 35 {
                     curve.backward_ticks = self.settings.zuma_back as u16;
                     curve.slow_ticks = self.settings.zuma_slow as u16;
                 }

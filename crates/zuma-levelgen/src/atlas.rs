@@ -810,14 +810,15 @@ fn menu() -> RgbaImage {
         px.height = 0.0;
         px.gloss = 0.0;
     });
+    // Угловые медальоны ровно 52×52 — совпадают с угловой нарезкой 9-slice,
+    // поэтому рядом с углами не остаётся обрезанных долек кирпичей.
     for corner in [vec2(17.0, 0.0), vec2(307.0, 0.0), vec2(17.0, 295.0), vec2(307.0, 295.0)] {
-        let out = vec2(if corner.x < 100.0 { 0.0 } else { 6.0 }, if corner.y < 100.0 { 0.0 } else { 6.0 });
-        let (a, b) = (corner + out, corner + out + 46.0);
+        let (a, b) = (corner, corner + 52.0);
         let c = (a + b) * 0.5;
         s.shape(a, b, |p| round_box(p, a, b, 8.0), |p, d, px| {
             sandstone(p, 363, px);
             px.color *= 1.08;
-            let q = (p - c) / 17.0;
+            let q = (p - c) / 19.0;
             let h = carving(2, q).min(groove(q.length() - 1.08, 0.10));
             px.color = px.color.lerp(rgb(0x3a2810), (1.0 - h) * 0.8);
             px.height = 5.0 + 1.5 * d.min(4.0) + 2.0 * h;

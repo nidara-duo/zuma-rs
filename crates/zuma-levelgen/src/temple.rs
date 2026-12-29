@@ -60,14 +60,14 @@ const LADDER: usize = 28;
 
 fn settings(id: &str, t: f32, dual: bool) -> String {
     let (speed, start, danger) = if dual {
-        (0.36 + 0.11 * t, 18.0 + 3.0 * t, 380)
+        (0.28 + 0.09 * t, 15.0 + 3.0 * t, 400)
     } else {
-        (0.48 + 0.22 * t, 32.0 + 8.0 * t, 450)
+        (0.38 + 0.16 * t, 24.0 + 8.0 * t, 480)
     };
-    let score = ((1000.0 + 3800.0 * t) / 100.0).round() * 100.0;
+    let score = ((900.0 + 2900.0 * t) / 100.0).round() * 100.0;
     format!(
-        "<Settings id=\"{id}\" speed=\"{speed:.2}\" start=\"{start:.0}\" score=\"{score:.0}\" repeat=\"{:.0}\" danger=\"{danger}\" slowdistance=\"{danger}\" />\n",
-        50.0 - 8.0 * t,
+        "<Settings id=\"{id}\" speed=\"{speed:.2}\" start=\"{start:.0}\" score=\"{score:.0}\" repeat=\"{:.0}\" danger=\"{danger}\" slowdistance=\"{danger}\" slowfactor=\"4.5\" firespeed=\"8.5\" mergespeed=\"0.07\" powerfreq=\"1800\" />\n",
+        58.0 - 8.0 * t,
     )
 }
 

@@ -185,7 +185,7 @@ fn sleigh() -> Level {
     Level {
         id: "ny01",
         name: "Санный путь",
-        settings: r#"speed="0.50" start="35" score="1000" colors="4" repeat="50" partime="45""#,
+        settings: r#"speed="0.38" start="26" score="900" colors="4" repeat="58" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="55""#,
         frog: CENTER,
         tracks: vec![Track::new(&path, 14)],
         coins: vec![coin(-52.0, 62.0, 0), coin(700.0, 62.0, 25), coin(700.0, 436.0, 40)],
@@ -227,7 +227,7 @@ fn fir() -> Level {
     Level {
         id: "ny02",
         name: "Ёлочка",
-        settings: r#"speed="0.52" start="35" score="1500" colors="4" repeat="48" partime="60""#,
+        settings: r#"speed="0.40" start="26" score="1200" colors="4" repeat="56" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="65""#,
         frog: vec2(322.0, 312.0),
         tracks: vec![Track::new(&path, 24)],
         coins: vec![coin(60.0, 120.0, 0), coin(590.0, 120.0, 30), coin(680.0, 330.0, 45)],
@@ -282,7 +282,7 @@ fn candy() -> Level {
     Level {
         id: "ny03",
         name: "Леденцовая река",
-        settings: r#"speed="0.50" start="30" score="1700" colors="4" repeat="46" danger="450" slowdistance="400" partime="70""#,
+        settings: r#"speed="0.39" start="24" score="1400" colors="4" repeat="55" danger="480" slowdistance="440" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="75""#,
         frog: vec2(322.0, 230.0),
         tracks: vec![Track::new(&path, 10)],
         coins: vec![coin(30.0, 200.0, 20), coin(610.0, 190.0, 0), coin(322.0, 90.0, 45)],
@@ -352,7 +352,7 @@ fn bauble() -> Level {
     Level {
         id: "ny04",
         name: "Ёлочный шар",
-        settings: r#"speed="0.55" start="32" score="2000" colors="4" repeat="44" danger="450" slowdistance="450" partime="75""#,
+        settings: r#"speed="0.42" start="26" score="1600" colors="4" repeat="54" danger="480" slowdistance="460" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="80""#,
         frog: CENTER,
         tracks: vec![Track::new(&path, 12)],
         coins: vec![coin(40.0, 130.0, 0), coin(620.0, 110.0, 25), coin(610.0, 390.0, 40), coin(30.0, 390.0, 50)],
@@ -402,7 +402,7 @@ fn mother_heart() -> Level {
     Level {
         id: "ny05",
         name: "Сердце для мамы",
-        settings: r#"speed="0.55" start="40" score="2500" colors="5" repeat="46" partime="95""#,
+        settings: r#"speed="0.42" start="30" score="2000" colors="5" repeat="54" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="100""#,
         frog: center,
         tracks: vec![Track::new(&path, 16)],
         coins: vec![coin(-30.0, 400.0, 0), coin(675.0, 400.0, 25), coin(322.0, 82.0, 40)],
@@ -474,7 +474,7 @@ fn snowflake() -> Level {
     Level {
         id: "ny06",
         name: "Снежинка",
-        settings: r#"speed="0.58" start="34" score="2800" colors="5" repeat="44" danger="480" slowdistance="450" partime="105""#,
+        settings: r#"speed="0.44" start="28" score="2200" colors="5" repeat="53" danger="500" slowdistance="460" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="110""#,
         frog: CENTER,
         tracks: vec![Track::new(&path, 20)],
         coins: vec![coin(20.0, 90.0, 0), coin(-20.0, 400.0, 25), coin(650.0, 400.0, 40)],
@@ -516,7 +516,7 @@ fn garlands() -> Level {
     Level {
         id: "ny07",
         name: "Две гирлянды",
-        settings: r#"speed="0.42" start="20" score="3000" colors="5" repeat="46" danger="380" slowdistance="350" partime="120""#,
+        settings: r#"speed="0.32" start="16" score="2400" colors="5" repeat="54" danger="400" slowdistance="380" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="125""#,
         frog: CENTER,
         tracks: vec![Track::new(&one, 10), Track::new(&two, 10)],
         coins: vec![
@@ -592,7 +592,7 @@ fn snowman() -> Level {
     Level {
         id: "ny08",
         name: "Снеговик прилёг",
-        settings: r#"speed="0.62" start="42" score="3200" colors="5" repeat="42" partime="120""#,
+        settings: r#"speed="0.46" start="32" score="2600" colors="5" repeat="52" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="125""#,
         frog: big,
         tracks: vec![track],
         coins: vec![coin(-45.0, 420.0, 0), coin(556.0, 330.0, 25), coin(700.0, 90.0, 50)],
@@ -673,7 +673,7 @@ fn north_star() -> Level {
     Level {
         id: "ny09",
         name: "Полярная звезда",
-        settings: r#"speed="0.62" start="42" score="3500" colors="6" repeat="44" partime="140""#,
+        settings: r#"speed="0.46" start="32" score="2800" colors="6" repeat="52" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="145""#,
         frog: center,
         tracks: vec![Track::new(&path, 25)],
         coins: vec![coin(130.0, 90.0, 0), coin(520.0, 90.0, 25), coin(-20.0, 390.0, 40), coin(660.0, 390.0, 50)],
@@ -729,7 +729,7 @@ fn gift() -> Level {
     Level {
         id: "ny10",
         name: "Подарок под ёлкой",
-        settings: r#"speed="0.64" start="44" score="4000" colors="6" repeat="42" partime="150""#,
+        settings: r#"speed="0.48" start="34" score="3100" colors="6" repeat="51" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="155""#,
         frog: CENTER,
         tracks: vec![track],
         coins: vec![coin(-58.0, 445.0, 0), coin(180.0, 170.0, 30), coin(480.0, 170.0, 45), coin(170.0, 330.0, 55)],
@@ -825,7 +825,7 @@ fn year() -> Level {
     Level {
         id: "ny11",
         name: "2027",
-        settings: r#"speed="0.55" start="30" score="4000" colors="6" repeat="50" partime="170""#,
+        settings: r#"speed="0.44" start="24" score="3200" colors="6" repeat="56" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="175""#,
         frog: vec2(322.0, 396.0),
         tracks: vec![year_track()],
         coins: vec![coin(20.0, 400.0, 0), coin(660.0, 400.0, 25), coin(216.0, 184.0, 50)],
@@ -903,7 +903,7 @@ fn chimes() -> Level {
     Level {
         id: "ny12",
         name: "Двенадцать ударов",
-        settings: r#"speed="0.70" start="36" score="5000" colors="6" repeat="42" danger="450" slowdistance="450" slowfactor="3.5" partime="190""#,
+        settings: r#"speed="0.52" start="28" score="3800" colors="6" repeat="50" danger="480" slowdistance="460" slowfactor="4.5" firespeed="8.5" mergespeed="0.07" powerfreq="1800" partime="195""#,
         frog: CENTER,
         tracks: vec![Track::new(&path, 10)],
         coins: vec![coin(30.0, 100.0, 0), coin(615.0, 100.0, 25), coin(10.0, 400.0, 40), coin(655.0, 330.0, 55)],

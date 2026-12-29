@@ -14,7 +14,7 @@ const TOUCH_EPS: f32 = 0.5;
 const SUCK_START: u16 = 10;
 const RECOIL_TICKS: u16 = 30;
 const STOP_AFTER_BACK: u16 = 20;
-const ROLL_MAX_SPEED: f32 = 8.0;
+const ROLL_MAX_SPEED: f32 = 12.0;
 /// Насколько близко к траектории должна пройти пуля, чтобы засчитать просвет.
 const GAP_SCAN_RADIUS: f32 = 8.0;
 /// Просвет шире этого очков не приносит (см. `scoring::gap_bonus`).
@@ -275,7 +275,7 @@ impl CurveState {
         if self.roll_left <= 0.0 {
             return true;
         }
-        let v = (self.roll_left * 0.02).clamp(s.speed.max(1.0), ROLL_MAX_SPEED);
+        let v = (self.roll_left * 0.045).clamp(s.speed.max(2.5), ROLL_MAX_SPEED);
         self.roll_left -= v;
         self.spawn(s, spawner);
         for ball in &mut self.balls {
