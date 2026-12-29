@@ -257,10 +257,10 @@ impl App {
     fn record(&mut self, play: &Play, score: u32, level: usize) -> Option<usize> {
         let note = match play {
             Play::Campaign { id, index } => {
-                let l = &self.lib.campaign(*id)[*index];
-                match id {
-                    CampaignId::NewYear => format!("уровень {}", index + 1),
-                    CampaignId::Classic => format!("уровень {}–{}", l.stage + 1, l.step + 1),
+                // Старая партия могла остаться от другого набора карт.
+                match self.lib.campaign(*id).get(*index) {
+                    Some(l) if *id == CampaignId::Classic => format!("уровень {}–{}", l.stage + 1, l.step + 1),
+                    _ => format!("уровень {}", index + 1),
                 }
             }
             Play::Practice { rank, .. } => RANKS[*rank].to_owned(),
@@ -545,7 +545,7 @@ impl App {
         if self.ui.button(&self.tex, big(slot + 1), "Игра на рекорд", true) {
             self.screen = Screen::Gauntlet;
         }
-        if self.ui.button(&self.tex, big(slot + 2), "Классическая Зума", true) {
+        if self.ui.button(&self.tex, big(slot + 2), self.lib.classic_title, true) {
             self.screen = Screen::Levels(CampaignId::Classic);
         }
         if best > 0 {
@@ -628,7 +628,7 @@ impl App {
         draw_rectangle(r.x + 4.0, r.y + 5.0, r.w, r.h, Color::new(0.0, 0.0, 0.0, 0.45));
         match self.thumb(id, budget) {
             Some(t) => image(&t, r, if open { WHITE } else { Color::new(0.32, 0.36, 0.48, 1.0) }),
-            // Миниатюры нет только у «Космоса»: рисуем звёзды.
+            // Миниатюры нет только у «Космоса» из старого набора: рисуем звёзды.
             None => {
                 draw_rectangle(r.x, r.y, r.w, r.h, Color::new(0.02, 0.03, 0.10, 1.0));
                 let light = if open { 1.0 } else { 0.35 };
@@ -687,7 +687,7 @@ impl App {
             }
             CampaignId::Classic => {
                 self.audio.music(Music::Adventure);
-                self.heading("Классическая Зума");
+                self.heading(self.lib.classic_title);
                 let starts: Vec<usize> =
                     (0..self.lib.classic.len()).filter(|&i| self.lib.classic[i].step == 0).collect();
                 let total_stages = starts.len();
@@ -756,7 +756,7 @@ impl App {
         if self.ui.button(&self.tex, Rect::new(pag_mid - 176.0, y, 60.0, 48.0), "<", self.page > 0) {
             self.page -= 1;
         }
-        let text = if self.page == 0 { "Новогодние" } else { "Классические" };
+        let text = if self.page == 0 { "Новогодние" } else { self.lib.classic_title };
         let label = format!("{text}  {}/{pages}", self.page + 1);
         self.ui.text(&label, vec2(pag_mid, y + 32.0), 24.0, Face::Title, CREAM, Align::Center);
         if self.ui.button(&self.tex, Rect::new(pag_mid + 116.0, y, 60.0, 48.0), ">", self.page + 1 < pages) {
@@ -835,7 +835,7 @@ impl App {
         self.heading("Рекорды");
         let tabs = [
             ("Новогодние уровни", Tab::NewYear),
-            ("Классическая Зума", Tab::Classic),
+            (self.lib.classic_title, Tab::Classic),
             ("На выживание", Tab::Survival),
             ("На счёт", Tab::Practice),
         ];

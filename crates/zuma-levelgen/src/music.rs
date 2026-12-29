@@ -2,12 +2,11 @@
 //! в собственной аранжировке. Синтез целиком наш, сэмплов нет.
 
 use std::f32::consts::TAU;
-use std::fs;
 use std::path::Path;
 
 use crate::Result;
+use crate::synth::{RATE, Stereo};
 
-const RATE: usize = 44_100;
 const BPM: f32 = 104.0;
 /// Долей в одном куплете: 8 тактов по 4.
 const VERSE: usize = 32;
@@ -133,30 +132,7 @@ fn render() -> Mix {
 
 pub fn build(dir: &Path) -> Result<()> {
     let mix = render();
-    let peak = mix.left.iter().chain(&mix.right).fold(0f32, |m, v| m.max(v.abs()));
-    let mut pcm = Vec::with_capacity(mix.left.len() * 4);
-    for (l, r) in mix.left.iter().zip(&mix.right) {
-        for v in [l, r] {
-            pcm.extend(((v / peak * 0.85 * 32_767.0) as i16).to_le_bytes());
-        }
-    }
-    let mut wav = Vec::with_capacity(pcm.len() + 44);
-    wav.extend(b"RIFF");
-    wav.extend((36 + pcm.len() as u32).to_le_bytes());
-    wav.extend(b"WAVEfmt ");
-    wav.extend(16u32.to_le_bytes());
-    wav.extend(1u16.to_le_bytes());
-    wav.extend(2u16.to_le_bytes());
-    wav.extend((RATE as u32).to_le_bytes());
-    wav.extend((RATE as u32 * 4).to_le_bytes());
-    wav.extend(4u16.to_le_bytes());
-    wav.extend(16u16.to_le_bytes());
-    wav.extend(b"data");
-    wav.extend((pcm.len() as u32).to_le_bytes());
-    wav.extend(pcm);
-    fs::create_dir_all(dir)?;
-    fs::write(dir.join("yolochka.wav"), wav)?;
-    Ok(())
+    Stereo { left: mix.left, right: mix.right, ring: true }.save(&dir.join("yolochka.wav"), 0.85)
 }
 
 #[cfg(test)]

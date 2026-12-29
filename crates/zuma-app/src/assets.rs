@@ -13,7 +13,8 @@ use zuma_sim::{BoardDef, GameMode};
 
 use crate::save::{CampaignId, Play};
 
-/// Порядок миниатюр `thumb (N).jpg` в классическом наборе.
+/// Порядок миниатюр `thumb (N).jpg` в наборе из Zuma Deluxe. Его можно подключить
+/// через `--assets-dir`; сама игра по умолчанию берёт «Храм лягушки».
 const THUMBS: [&str; 18] = [
     "spiral", "claw", "riverbed", "targetglyph", "turnaround", "longrange", "tiltspiral",
     "underover", "warshak", "loopy", "groovefest", "spaceinvaders", "triangle", "coaster",
@@ -76,13 +77,11 @@ impl Dirs {
         };
         let content = content
             .or_else(|| std::env::var_os("ZUMA_ASSETS_DIR").map(PathBuf::from))
-            .or_else(|| {
-                find(&["content", "ethalon/Zuma-Deluxe-HD/content"], "images/gameobjects.png")
-            })
+            .or_else(|| find(&["content", "assets/temple"], "images/gameobjects.png"))
             .ok_or("Не найдена папка content с картинками и звуками.\nОна должна лежать рядом с игрой.")?;
         let newyear = find(&["newyear", "assets/newyear"], "levels/levels.xml")
             .ok_or("Не найдена папка newyear с новогодними уровнями.\nОна должна лежать рядом с игрой.")?;
-        let mut music = vec![newyear.join("music")];
+        let mut music = vec![newyear.join("music"), content.join("music")];
         music.extend(roots.iter().flat_map(|r| [r.join("music"), r.join("local/music")]));
         Ok(Self { content, newyear, music, roots })
     }
@@ -128,6 +127,8 @@ pub struct Library {
     pub maps: Vec<Map>,
     pub new_year: Vec<CampaignLevel>,
     pub classic: Vec<CampaignLevel>,
+    /// Название второй кампании: зависит от того, чей набор подключён.
+    pub classic_title: &'static str,
     /// Ступени Gauntlet для одной и для двух кривых.
     ladders: [Vec<Settings>; 2],
 }
@@ -172,6 +173,7 @@ impl Library {
         if ladders.iter().any(Vec::is_empty) {
             return Err("В levels.xml нет таблиц сложности standard и dual".into());
         }
+        let original = classic.graphics.iter().any(|g| g.id == THUMBS[0]);
         let mut maps = Vec::new();
         for (file, newyear) in [(&new_year, true), (&classic, false)] {
             for g in &file.graphics {
@@ -187,6 +189,7 @@ impl Library {
             maps,
             new_year: campaign(&new_year),
             classic: campaign(&classic),
+            classic_title: if original { "Классическая Зума" } else { "Храм лягушки" },
             ladders,
         })
     }
@@ -260,8 +263,8 @@ impl Library {
     }
 
     pub fn thumbnail(&self, map: &Map) -> Option<Texture2D> {
-        let path = if map.newyear {
-            resolve(&self.level_dir(map), "thumb.jpg")?
+        let path = if let Some(own) = resolve(&self.level_dir(map), "thumb.jpg") {
+            own
         } else if let Some(n) = THUMBS.iter().position(|id| *id == map.graphics.id) {
             resolve(&self.dirs.content, &format!("images/thumbnails/thumb ({}).jpg", n + 1))?
         } else {
@@ -473,11 +476,11 @@ mod tests {
         assert_eq!(decode_text("Мама! ёлка".into()), "Мама! ёлка");
     }
 
-    fn library() -> Option<Library> {
+    fn library(content: &str) -> Option<Library> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let content = root.join("ethalon/Zuma-Deluxe-HD/content");
+        let content = root.join(content);
         if !content.exists() {
-            eprintln!("нет классических ассетов, проверка пропущена");
+            eprintln!("нет {}, проверка пропущена", content.display());
             return None;
         }
         let dirs = Dirs {
@@ -492,9 +495,22 @@ mod tests {
     /// Любой пункт меню должен запускаться, и сразу после выката шаров
     /// игрок не должен оказаться в опасной зоне.
     #[test]
-    fn every_map_starts_in_every_mode() {
-        let Some(lib) = library() else { return };
+    fn every_temple_map_starts_in_every_mode() {
+        let lib = library("assets/temple").expect("набор лежит в репозитории");
+        assert_eq!(lib.maps.len(), 28);
+        assert_eq!(lib.classic_title, "Храм лягушки");
+        assert!(lib.maps.iter().all(|m| resolve(&lib.level_dir(m), "thumb.jpg").is_some()));
+        start_everything(&lib);
+    }
+
+    #[test]
+    fn every_original_map_starts_in_every_mode() {
+        let Some(lib) = library("ethalon/Zuma-Deluxe-HD/content") else { return };
         assert_eq!(lib.maps.len(), 34);
+        start_everything(&lib);
+    }
+
+    fn start_everything(lib: &Library) {
         assert_eq!(lib.new_year.len(), 12);
         let mut plays = Vec::new();
         for id in [CampaignId::NewYear, CampaignId::Classic] {

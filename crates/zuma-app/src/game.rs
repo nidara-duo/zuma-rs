@@ -21,7 +21,7 @@ const MUSIC_COOLDOWN: f32 = 5.0;
 /// Длина отдачи лягушки в тиках.
 const RECOIL: f32 = 18.0;
 /// Кадров анимации качения у каждого цвета.
-const FRAMES: [f32; 6] = [47.0, 50.0, 50.0, 50.0, 51.0, 50.0];
+const FRAMES: [f32; 6] = [47.0, 50.0, 50.0, 50.0, 50.0, 50.0];
 const MENU_BUTTON: Rect = Rect::new(1122.0, 2.0, 128.0, 38.0);
 
 pub struct Player {

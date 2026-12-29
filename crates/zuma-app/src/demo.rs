@@ -70,7 +70,7 @@ pub async fn run(app: &mut App, dir: &Path, only: &[String]) {
         app.screen = Screen::Gauntlet;
         shot(app, dir, "menu-gauntlet").await;
         app.page = 2;
-        app.map = 30;
+        app.map = app.lib.maps.len() - 1;
         app.survival = false;
         shot(app, dir, "menu-gauntlet2").await;
         app.screen = Screen::Records;

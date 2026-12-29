@@ -1,5 +1,5 @@
-//! Проверка на настоящих файлах: классический набор (если он есть рядом)
-//! и новогодний набор из репозитория.
+//! Проверка на настоящих файлах: оба набора из репозитория
+//! и набор из Zuma Deluxe, если он есть рядом.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -57,6 +57,20 @@ fn classic_content_parses() {
     assert_eq!(file.progressions["standard"].len(), 30);
     assert_eq!(file.progressions["dual"].len(), 24);
     assert!(file.graphics("space").unwrap().image.is_none());
+}
+
+#[test]
+fn temple_content_parses() {
+    let levels = root().join("assets/temple/levels");
+    assert_eq!(check_curves(&levels), 19);
+    let xml = fs::read_to_string(levels.join("levels.xml")).unwrap();
+    let file = LevelsFile::parse(&xml).unwrap();
+    assert_eq!(file.graphics.len(), 16);
+    assert_eq!(file.graphics.iter().filter(|g| g.curves.len() == 2).count(), 3);
+    assert_eq!(file.stages.len(), 12);
+    assert_eq!(file.stages.iter().map(Vec::len).sum::<usize>(), 60);
+    assert_eq!(file.progressions["standard"].len(), 28);
+    assert_eq!(file.progressions["dual"].len(), 28);
 }
 
 #[test]

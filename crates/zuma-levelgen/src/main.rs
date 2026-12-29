@@ -1,19 +1,30 @@
-//! Генератор новогоднего набора: кривые, фоны, `levels.xml` и мелкая графика.
+//! Генератор обоих наборов: кривые, фоны, `levels.xml`, спрайты и звук.
 //!
 //! ```text
 //! cargo run --release -p zuma-levelgen            — собрать всё в assets/newyear
 //! cargo run --release -p zuma-levelgen -- ny05    — пересобрать один уровень
 //! cargo run --release -p zuma-levelgen -- music   — собрать «Ёлочку» (wav в указанную папку)
 //! cargo run --release -p zuma-levelgen -- check   — прогнать автоигрока по уровням
+//!
+//! cargo run --release -p zuma-levelgen -- temple          — «Храм лягушки» в assets/temple
+//! cargo run --release -p zuma-levelgen -- temple t05      — одна его карта (atlas — спрайты)
+//! cargo run --release -p zuma-levelgen -- audio ПАПКА     — его звуки и музыка в wav
+//! cargo run --release -p zuma-levelgen -- check temple    — автоигрок по его кампании
 //! ```
 #![forbid(unsafe_code)]
 
+mod atlas;
 mod canvas;
 mod check;
 mod geom;
 mod levels;
 mod music;
+mod relief;
 mod scenes;
+mod sounds;
+mod synth;
+mod temple;
+mod tunes;
 
 use std::error::Error;
 use std::fmt::Write as _;
@@ -49,7 +60,7 @@ fn build(level: &Level, dir: &Path) -> Result<()> {
             level.name,
             n + 1,
             track.pts.len(),
-            track.min_radius(),
+            track.tightest().0,
             track.tunnels.len()
         );
         fs::write(folder.join(curve_name(level, n) + ".dat"), track.to_curve().encode_v2()?)?;
@@ -78,7 +89,8 @@ fn curve_name(level: &Level, n: usize) -> String {
     if level.tracks.len() == 1 { level.id.into() } else { format!("{}-{}", level.id, n + 1) }
 }
 
-fn levels_xml(levels: &[Level]) -> Result<String> {
+/// `tables` — готовые таблицы сложности и порядок уровней.
+fn levels_xml(levels: &[Level], tables: &str) -> Result<String> {
     let mut x = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
     x.push_str("<!-- Создано программой zuma-levelgen, вручную не править. -->\n<Levels>\n");
     for l in levels {
@@ -101,11 +113,21 @@ fn levels_xml(levels: &[Level]) -> Result<String> {
             x.push_str(" />\n");
         }
         x.push_str("</Graphics>\n");
+    }
+    x.push_str(tables);
+    x.push_str("</Levels>\n");
+    Ok(x)
+}
+
+/// Новогодняя кампания: одна стадия, у каждого уровня своя сложность.
+fn new_year_tables(levels: &[Level]) -> Result<String> {
+    let mut x = String::from("\n");
+    for l in levels {
         writeln!(x, "<Settings id=\"{}\" {} />", l.id, l.settings)?;
     }
     let ids: Vec<&str> = levels.iter().map(|l| l.id).collect();
     let ids = ids.join(",");
-    writeln!(x, "\n<StageProgression stage1=\"{ids}\" diffi1=\"{ids}\" />\n</Levels>")?;
+    writeln!(x, "\n<StageProgression stage1=\"{ids}\" diffi1=\"{ids}\" />")?;
     Ok(x)
 }
 
@@ -121,22 +143,38 @@ fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let dir = out_dir();
     if args.first().is_some_and(|a| a == "check") {
-        return check::run(&dir);
+        let temple = args.get(1).is_some_and(|a| a == "temple");
+        return check::run(&if temple { dir.with_file_name("temple") } else { dir });
     }
     if args.first().is_some_and(|a| a == "music") {
         let to = args.get(1).map_or_else(|| dir.join("music"), PathBuf::from);
         return music::build(&to);
     }
-    let levels = levels::all();
+    if args.first().is_some_and(|a| a == "audio") {
+        let to = PathBuf::from(args.get(1).ok_or("укажите папку для wav")?);
+        sounds::build(&to.join("sounds"))?;
+        return tunes::build(&to.join("music"));
+    }
+    let temple = args.first().is_some_and(|a| a == "temple");
+    let only = &args[usize::from(temple)..];
+    let wanted = |id: &str| only.is_empty() || only.iter().any(|a| a == id);
+    let (dir, levels) = if temple {
+        (dir.with_file_name("temple"), temple::all())
+    } else {
+        (dir, levels::all())
+    };
+    let tables = if temple { temple::tables(&levels)? } else { new_year_tables(&levels)? };
     fs::create_dir_all(dir.join("levels"))?;
-    fs::write(dir.join("levels/levels.xml"), levels_xml(&levels)?)?;
+    fs::write(dir.join("levels/levels.xml"), levels_xml(&levels, &tables)?)?;
 
-    let wanted = |id: &str| args.is_empty() || args.iter().any(|a| a == id);
     let mut jobs: Vec<Box<dyn FnOnce() -> Result<()> + Send + '_>> = Vec::new();
     for level in levels.iter().filter(|l| wanted(l.id)) {
         jobs.push(Box::new(|| build(level, &dir)));
     }
-    if wanted("scenes") {
+    if temple && wanted("atlas") {
+        jobs.push(Box::new(|| atlas::build(&dir)));
+    }
+    if !temple && wanted("scenes") {
         jobs.push(Box::new(|| scenes::build(&dir)));
     }
     run_parallel(jobs)

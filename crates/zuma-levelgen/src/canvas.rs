@@ -367,7 +367,7 @@ impl Canvas {
 }
 
 /// Мягкое ограничение ярких мест и гамма.
-fn tone(c: Vec3) -> [u8; 3] {
+pub fn tone(c: Vec3) -> [u8; 3] {
     let soft = |v: f32| if v > 0.8 { 0.8 + 0.2 * (1.0 - (-(v - 0.8) / 0.2).exp()) } else { v };
     [c.x, c.y, c.z].map(|v| (soft(v.max(0.0)).powf(1.0 / 2.2) * 255.0 + 0.5) as u8)
 }

@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Создано программой zuma-levelgen, вручную не править. -->
+<Levels>
+
+<Graphics id="t01" image="t01" dispname="Тропа улитки" curve="t01" gx="322" gy="248">
+	<TreasurePoint x="-55" y="62" dist1="0" />
+	<TreasurePoint x="700" y="62" dist1="25" />
+	<TreasurePoint x="700" y="436" dist1="45" />
+</Graphics>
+
+<Graphics id="t02" image="t02" dispname="Подкова" curve="t02" gx="322" gy="290">
+	<TreasurePoint x="170" y="420" dist1="0" />
+	<TreasurePoint x="365" y="420" dist1="25" />
+	<TreasurePoint x="560" y="420" dist1="45" />
+</Graphics>
+
+<Graphics id="t03" image="t03" dispname="Змеиный ручей" curve="t03" gx="322" gy="262">
+	<TreasurePoint x="140" y="400" dist1="0" />
+	<TreasurePoint x="505" y="400" dist1="30" />
+	<TreasurePoint x="322" y="130" dist1="50" />
+</Graphics>
+
+<Graphics id="t04" image="t04" dispname="Каменный глаз" curve="t04" gx="322" gy="248">
+	<TreasurePoint x="-40" y="430" dist1="0" />
+	<TreasurePoint x="690" y="430" dist1="25" />
+	<TreasurePoint x="690" y="66" dist1="45" />
+</Graphics>
+
+<Graphics id="t05" image="t05" dispname="Ступени храма" curve="t05" gx="322" gy="248">
+	<TreasurePoint x="120" y="178" dist1="0" />
+	<TreasurePoint x="525" y="178" dist1="30" />
+	<TreasurePoint x="120" y="318" dist1="50" />
+</Graphics>
+
+<Graphics id="t06" image="t06" dispname="Четыре лепестка" curve="t06" gx="322" gy="248">
+	<TreasurePoint x="40" y="66" dist1="0" />
+	<TreasurePoint x="605" y="66" dist1="25" />
+	<TreasurePoint x="40" y="432" dist1="45" />
+</Graphics>
+
+<Graphics id="t07" image="t07" dispname="Две лозы" curve="t07-1" curve2="t07-2" gx="322" gy="252">
+	<TreasurePoint x="322" y="100" dist1="0" />
+	<TreasurePoint x="322" y="410" dist2="25" />
+	<TreasurePoint x="230" y="160" dist1="45" dist2="45" />
+</Graphics>
+
+<Graphics id="t08" image="t08" dispname="Лесное озеро" curve="t08" gx="322" gy="248">
+	<TreasurePoint x="-60" y="70" dist1="0" />
+	<TreasurePoint x="700" y="66" dist1="25" />
+	<TreasurePoint x="-62" y="430" dist1="45" />
+</Graphics>
+
+<Graphics id="t09" image="t09" dispname="Подземный ход" curve="t09" image-top="t09" gx="322" gy="248">
+	<TreasurePoint x="-60" y="66" dist1="0" />
+	<TreasurePoint x="322" y="150" dist1="25" />
+	<TreasurePoint x="700" y="432" dist1="45" />
+</Graphics>
+
+<Graphics id="t10" image="t10" dispname="Каменный крест" curve="t10" gx="322" gy="248">
+	<TreasurePoint x="-20" y="72" dist1="0" />
+	<TreasurePoint x="664" y="72" dist1="25" />
+	<TreasurePoint x="664" y="424" dist1="45" />
+</Graphics>
+
+<Graphics id="t11" image="t11" dispname="Солнечный диск" curve="t11" gx="322" gy="248">
+	<TreasurePoint x="-20" y="70" dist1="0" />
+	<TreasurePoint x="664" y="70" dist1="20" />
+	<TreasurePoint x="-20" y="428" dist1="40" />
+	<TreasurePoint x="664" y="428" dist1="55" />
+</Graphics>
+
+<Graphics id="t12" image="t12" dispname="Крылья" curve="t12-1" curve2="t12-2" gx="322" gy="248">
+	<TreasurePoint x="-62" y="66" dist1="0" />
+	<TreasurePoint x="706" y="66" dist2="0" />
+	<TreasurePoint x="322" y="340" dist1="45" dist2="45" />
+</Graphics>
+
+<Graphics id="t13" image="t13" dispname="Наизнанку" curve="t13" image-top="t13" gx="322" gy="248">
+	<TreasurePoint x="-62" y="66" dist1="0" />
+	<TreasurePoint x="706" y="66" dist1="25" />
+	<TreasurePoint x="706" y="430" dist1="45" />
+</Graphics>
+
+<Graphics id="t14" image="t14" dispname="Пирамида" curve="t14" gx="322" gy="306">
+	<TreasurePoint x="40" y="110" dist1="0" />
+	<TreasurePoint x="604" y="110" dist1="25" />
+	<TreasurePoint x="690" y="210" dist1="45" />
+</Graphics>
+
+<Graphics id="t15" image="t15" dispname="Водоворот" curve="t15" gx="322" gy="248">
+	<TreasurePoint x="-40" y="66" dist1="0" />
+	<TreasurePoint x="684" y="62" dist1="25" />
+	<TreasurePoint x="-40" y="432" dist1="40" />
+	<TreasurePoint x="560" y="440" dist1="55" />
+</Graphics>
+
+<Graphics id="t16" image="t16" dispname="Затмение" curve="t16-1" curve2="t16-2" gx="322" gy="248">
+	<TreasurePoint x="-62" y="60" dist1="0" />
+	<TreasurePoint x="706" y="436" dist2="0" />
+	<TreasurePoint x="-62" y="440" dist1="35" dist2="35" />
+</Graphics>
+
+<Settings id="a1-1" speed="0.48" start="32" score="1000" repeat="50" danger="450" slowdistance="450" />
+<Settings id="a1-2" speed="0.48" start="32" score="1100" repeat="50" danger="450" slowdistance="450" />
+<Settings id="a1-3" speed="0.49" start="32" score="1100" repeat="50" danger="450" slowdistance="450" />
+<Settings id="a1-4" speed="0.49" start="32" score="1200" repeat="50" danger="450" slowdistance="450" />
+<Settings id="a1-5" speed="0.49" start="33" score="1300" repeat="49" danger="450" slowdistance="450" />
+<Settings id="a2-1" speed="0.50" start="33" score="1300" repeat="49" danger="450" slowdistance="450" />
+<Settings id="a2-2" speed="0.50" start="33" score="1400" repeat="49" danger="450" slowdistance="450" />
+<Settings id="a2-3" speed="0.51" start="33" score="1500" repeat="49" danger="450" slowdistance="450" />
+<Settings id="a2-4" speed="0.51" start="33" score="1500" repeat="49" danger="450" slowdistance="450" />
+<Settings id="a2-5" speed="0.51" start="33" score="1600" repeat="49" danger="450" slowdistance="450" />
+<Settings id="a3-1" speed="0.52" start="33" score="1600" repeat="49" danger="450" slowdistance="450" />
+<Settings id="a3-2" speed="0.52" start="33" score="1700" repeat="49" danger="450" slowdistance="450" />
+<Settings id="a3-3" speed="0.52" start="34" score="1800" repeat="48" danger="450" slowdistance="450" />
+<Settings id="a3-4" speed="0.53" start="34" score="1800" repeat="48" danger="450" slowdistance="450" />
+<Settings id="a3-5" speed="0.39" start="19" score="1900" repeat="48" danger="380" slowdistance="380" />
+<Settings id="a4-1" speed="0.54" start="34" score="2000" repeat="48" danger="450" slowdistance="450" />
+<Settings id="a4-2" speed="0.54" start="34" score="2000" repeat="48" danger="450" slowdistance="450" />
+<Settings id="a4-3" speed="0.54" start="34" score="2100" repeat="48" danger="450" slowdistance="450" />
+<Settings id="a4-4" speed="0.39" start="19" score="2200" repeat="48" danger="380" slowdistance="380" />
+<Settings id="a4-5" speed="0.55" start="35" score="2200" repeat="47" danger="450" slowdistance="450" />
+<Settings id="a5-1" speed="0.55" start="35" score="2300" repeat="47" danger="450" slowdistance="450" />
+<Settings id="a5-2" speed="0.56" start="35" score="2400" repeat="47" danger="450" slowdistance="450" />
+<Settings id="a5-3" speed="0.40" start="19" score="2400" repeat="47" danger="380" slowdistance="380" />
+<Settings id="a5-4" speed="0.57" start="35" score="2500" repeat="47" danger="450" slowdistance="450" />
+<Settings id="a5-5" speed="0.57" start="35" score="2500" repeat="47" danger="450" slowdistance="450" />
+<Settings id="a6-1" speed="0.57" start="35" score="2600" repeat="47" danger="450" slowdistance="450" />
+<Settings id="a6-2" speed="0.41" start="19" score="2700" repeat="46" danger="380" slowdistance="380" />
+<Settings id="a6-3" speed="0.58" start="36" score="2700" repeat="46" danger="450" slowdistance="450" />
+<Settings id="a6-4" speed="0.58" start="36" score="2800" repeat="46" danger="450" slowdistance="450" />
+<Settings id="a6-5" speed="0.59" start="36" score="2900" repeat="46" danger="450" slowdistance="450" />
+<Settings id="a7-1" speed="0.42" start="20" score="2900" repeat="46" danger="380" slowdistance="380" />
+<Settings id="a7-2" speed="0.60" start="36" score="3000" repeat="46" danger="450" slowdistance="450" />
+<Settings id="a7-3" speed="0.60" start="36" score="3100" repeat="46" danger="450" slowdistance="450" />
+<Settings id="a7-4" speed="0.60" start="36" score="3100" repeat="46" danger="450" slowdistance="450" />
+<Settings id="a7-5" speed="0.61" start="37" score="3200" repeat="45" danger="450" slowdistance="450" />
+<Settings id="a8-1" speed="0.61" start="37" score="3300" repeat="45" danger="450" slowdistance="450" />
+<Settings id="a8-2" speed="0.61" start="37" score="3300" repeat="45" danger="450" slowdistance="450" />
+<Settings id="a8-3" speed="0.62" start="37" score="3400" repeat="45" danger="450" slowdistance="450" />
+<Settings id="a8-4" speed="0.62" start="37" score="3400" repeat="45" danger="450" slowdistance="450" />
+<Settings id="a8-5" speed="0.43" start="20" score="3500" repeat="45" danger="380" slowdistance="380" />
+<Settings id="a9-1" speed="0.63" start="37" score="3600" repeat="45" danger="450" slowdistance="450" />
+<Settings id="a9-2" speed="0.63" start="38" score="3600" repeat="44" danger="450" slowdistance="450" />
+<Settings id="a9-3" speed="0.64" start="38" score="3700" repeat="44" danger="450" slowdistance="450" />
+<Settings id="a9-4" speed="0.44" start="20" score="3800" repeat="44" danger="380" slowdistance="380" />
+<Settings id="a9-5" speed="0.64" start="38" score="3800" repeat="44" danger="450" slowdistance="450" />
+<Settings id="a10-1" speed="0.65" start="38" score="3900" repeat="44" danger="450" slowdistance="450" />
+<Settings id="a10-2" speed="0.65" start="38" score="4000" repeat="44" danger="450" slowdistance="450" />
+<Settings id="a10-3" speed="0.45" start="20" score="4000" repeat="44" danger="380" slowdistance="380" />
+<Settings id="a10-4" speed="0.66" start="39" score="4100" repeat="43" danger="450" slowdistance="450" />
+<Settings id="a10-5" speed="0.66" start="39" score="4200" repeat="43" danger="450" slowdistance="450" />
+<Settings id="a11-1" speed="0.67" start="39" score="4200" repeat="43" danger="450" slowdistance="450" />
+<Settings id="a11-2" speed="0.46" start="21" score="4300" repeat="43" danger="380" slowdistance="380" />
+<Settings id="a11-3" speed="0.67" start="39" score="4300" repeat="43" danger="450" slowdistance="450" />
+<Settings id="a11-4" speed="0.68" start="39" score="4400" repeat="43" danger="450" slowdistance="450" />
+<Settings id="a11-5" speed="0.68" start="39" score="4500" repeat="43" danger="450" slowdistance="450" />
+<Settings id="a12-1" speed="0.46" start="21" score="4500" repeat="43" danger="380" slowdistance="380" />
+<Settings id="a12-2" speed="0.69" start="40" score="4600" repeat="42" danger="450" slowdistance="450" />
+<Settings id="a12-3" speed="0.69" start="40" score="4700" repeat="42" danger="450" slowdistance="450" />
+<Settings id="a12-4" speed="0.70" start="40" score="4700" repeat="42" danger="450" slowdistance="450" />
+<Settings id="a12-5" speed="0.47" start="21" score="4800" repeat="42" danger="380" slowdistance="380" />
+<Settings id="s1" speed="0.48" start="32" score="1000" repeat="50" danger="450" slowdistance="450" />
+<Settings id="s2" speed="0.49" start="32" score="1100" repeat="50" danger="450" slowdistance="450" />
+<Settings id="s3" speed="0.50" start="33" score="1300" repeat="49" danger="450" slowdistance="450" />
+<Settings id="s4" speed="0.50" start="33" score="1400" repeat="49" danger="450" slowdistance="450" />
+<Settings id="s5" speed="0.51" start="33" score="1600" repeat="49" danger="450" slowdistance="450" />
+<Settings id="s6" speed="0.52" start="33" score="1700" repeat="49" danger="450" slowdistance="450" />
+<Settings id="s7" speed="0.53" start="34" score="1800" repeat="48" danger="450" slowdistance="450" />
+<Settings id="s8" speed="0.54" start="34" score="2000" repeat="48" danger="450" slowdistance="450" />
+<Settings id="s9" speed="0.55" start="34" score="2100" repeat="48" danger="450" slowdistance="450" />
+<Settings id="s10" speed="0.55" start="35" score="2300" repeat="47" danger="450" slowdistance="450" />
+<Settings id="s11" speed="0.56" start="35" score="2400" repeat="47" danger="450" slowdistance="450" />
+<Settings id="s12" speed="0.57" start="35" score="2500" repeat="47" danger="450" slowdistance="450" />
+<Settings id="s13" speed="0.58" start="36" score="2700" repeat="46" danger="450" slowdistance="450" />
+<Settings id="s14" speed="0.59" start="36" score="2800" repeat="46" danger="450" slowdistance="450" />
+<Settings id="s15" speed="0.59" start="36" score="3000" repeat="46" danger="450" slowdistance="450" />
+<Settings id="s16" speed="0.60" start="36" score="3100" repeat="46" danger="450" slowdistance="450" />
+<Settings id="s17" speed="0.61" start="37" score="3300" repeat="45" danger="450" slowdistance="450" />
+<Settings id="s18" speed="0.62" start="37" score="3400" repeat="45" danger="450" slowdistance="450" />
+<Settings id="s19" speed="0.63" start="37" score="3500" repeat="45" danger="450" slowdistance="450" />
+<Settings id="s20" speed="0.63" start="38" score="3700" repeat="44" danger="450" slowdistance="450" />
+<Settings id="s21" speed="0.64" start="38" score="3800" repeat="44" danger="450" slowdistance="450" />
+<Settings id="s22" speed="0.65" start="38" score="4000" repeat="44" danger="450" slowdistance="450" />
+<Settings id="s23" speed="0.66" start="39" score="4100" repeat="43" danger="450" slowdistance="450" />
+<Settings id="s24" speed="0.67" start="39" score="4200" repeat="43" danger="450" slowdistance="450" />
+<Settings id="s25" speed="0.68" start="39" score="4400" repeat="43" danger="450" slowdistance="450" />
+<Settings id="s26" speed="0.68" start="39" score="4500" repeat="43" danger="450" slowdistance="450" />
+<Settings id="s27" speed="0.69" start="40" score="4700" repeat="42" danger="450" slowdistance="450" />
+<Settings id="s28" speed="0.70" start="40" score="4800" repeat="42" danger="450" slowdistance="450" />
+<LevelProgression id="standard" settings="s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28" />
+<Settings id="d1" speed="0.36" start="18" score="1000" repeat="50" danger="380" slowdistance="380" />
+<Settings id="d2" speed="0.36" start="18" score="1100" repeat="50" danger="380" slowdistance="380" />
+<Settings id="d3" speed="0.37" start="18" score="1300" repeat="49" danger="380" slowdistance="380" />
+<Settings id="d4" speed="0.37" start="18" score="1400" repeat="49" danger="380" slowdistance="380" />
+<Settings id="d5" speed="0.38" start="18" score="1600" repeat="49" danger="380" slowdistance="380" />
+<Settings id="d6" speed="0.38" start="19" score="1700" repeat="49" danger="380" slowdistance="380" />
+<Settings id="d7" speed="0.38" start="19" score="1800" repeat="48" danger="380" slowdistance="380" />
+<Settings id="d8" speed="0.39" start="19" score="2000" repeat="48" danger="380" slowdistance="380" />
+<Settings id="d9" speed="0.39" start="19" score="2100" repeat="48" danger="380" slowdistance="380" />
+<Settings id="d10" speed="0.40" start="19" score="2300" repeat="47" danger="380" slowdistance="380" />
+<Settings id="d11" speed="0.40" start="19" score="2400" repeat="47" danger="380" slowdistance="380" />
+<Settings id="d12" speed="0.40" start="19" score="2500" repeat="47" danger="380" slowdistance="380" />
+<Settings id="d13" speed="0.41" start="19" score="2700" repeat="46" danger="380" slowdistance="380" />
+<Settings id="d14" speed="0.41" start="19" score="2800" repeat="46" danger="380" slowdistance="380" />
+<Settings id="d15" speed="0.42" start="20" score="3000" repeat="46" danger="380" slowdistance="380" />
+<Settings id="d16" speed="0.42" start="20" score="3100" repeat="46" danger="380" slowdistance="380" />
+<Settings id="d17" speed="0.43" start="20" score="3300" repeat="45" danger="380" slowdistance="380" />
+<Settings id="d18" speed="0.43" start="20" score="3400" repeat="45" danger="380" slowdistance="380" />
+<Settings id="d19" speed="0.43" start="20" score="3500" repeat="45" danger="380" slowdistance="380" />
+<Settings id="d20" speed="0.44" start="20" score="3700" repeat="44" danger="380" slowdistance="380" />
+<Settings id="d21" speed="0.44" start="20" score="3800" repeat="44" danger="380" slowdistance="380" />
+<Settings id="d22" speed="0.45" start="20" score="4000" repeat="44" danger="380" slowdistance="380" />
+<Settings id="d23" speed="0.45" start="20" score="4100" repeat="43" danger="380" slowdistance="380" />
+<Settings id="d24" speed="0.45" start="21" score="4200" repeat="43" danger="380" slowdistance="380" />
+<Settings id="d25" speed="0.46" start="21" score="4400" repeat="43" danger="380" slowdistance="380" />
+<Settings id="d26" speed="0.46" start="21" score="4500" repeat="43" danger="380" slowdistance="380" />
+<Settings id="d27" speed="0.47" start="21" score="4700" repeat="42" danger="380" slowdistance="380" />
+<Settings id="d28" speed="0.47" start="21" score="4800" repeat="42" danger="380" slowdistance="380" />
+<LevelProgression id="dual" settings="d1,d2,d3,d4,d5,d6,d7,d8,d9,d10,d11,d12,d13,d14,d15,d16,d17,d18,d19,d20,d21,d22,d23,d24,d25,d26,d27,d28" />
+<Level graphics="t01" progression="standard" />
+<Level graphics="t02" progression="standard" />
+<Level graphics="t03" progression="standard" />
+<Level graphics="t04" progression="standard" />
+<Level graphics="t05" progression="standard" />
+<Level graphics="t06" progression="standard" />
+<Level graphics="t07" progression="dual" />
+<Level graphics="t08" progression="standard" />
+<Level graphics="t09" progression="standard" />
+<Level graphics="t10" progression="standard" />
+<Level graphics="t11" progression="standard" />
+<Level graphics="t12" progression="dual" />
+<Level graphics="t13" progression="standard" />
+<Level graphics="t14" progression="standard" />
+<Level graphics="t15" progression="standard" />
+<Level graphics="t16" progression="dual" />
+<StageProgression
+	stage1="t01,t02,t03,t04,t05" diffi1="a1-1,a1-2,a1-3,a1-4,a1-5"
+	stage2="t02,t03,t04,t05,t06" diffi2="a2-1,a2-2,a2-3,a2-4,a2-5"
+	stage3="t03,t04,t05,t06,t07" diffi3="a3-1,a3-2,a3-3,a3-4,a3-5"
+	stage4="t04,t05,t06,t07,t08" diffi4="a4-1,a4-2,a4-3,a4-4,a4-5"
+	stage5="t05,t06,t07,t08,t09" diffi5="a5-1,a5-2,a5-3,a5-4,a5-5"
+	stage6="t06,t07,t08,t09,t10" diffi6="a6-1,a6-2,a6-3,a6-4,a6-5"
+	stage7="t07,t08,t09,t10,t11" diffi7="a7-1,a7-2,a7-3,a7-4,a7-5"
+	stage8="t08,t09,t10,t11,t12" diffi8="a8-1,a8-2,a8-3,a8-4,a8-5"
+	stage9="t09,t10,t11,t12,t13" diffi9="a9-1,a9-2,a9-3,a9-4,a9-5"
+	stage10="t10,t11,t12,t13,t14" diffi10="a10-1,a10-2,a10-3,a10-4,a10-5"
+	stage11="t11,t12,t13,t14,t15" diffi11="a11-1,a11-2,a11-3,a11-4,a11-5"
+	stage12="t12,t13,t14,t15,t16" diffi12="a12-1,a12-2,a12-3,a12-4,a12-5" />
+</Levels>

@@ -61,16 +61,16 @@ impl Track {
         CurvePath::from_points(&raw).expect("корректная кривая")
     }
 
-    /// Наименьший радиус поворота: при слишком крутых поворотах шары слипаются.
-    pub fn min_radius(&self) -> f32 {
+    /// Самый крутой поворот: радиус и место. На слишком крутых шары слипаются.
+    pub fn tightest(&self) -> (f32, Vec2) {
         let step = 10;
         (step..self.pts.len() - step)
             .map(|i| {
                 let a = self.pts[i] - self.pts[i - step];
                 let b = self.pts[i + step] - self.pts[i];
-                step as f32 / a.angle_between(b).abs().max(1e-4)
+                (step as f32 / a.angle_between(b).abs().max(1e-4), self.pts[i])
             })
-            .fold(f32::MAX, f32::min)
+            .fold((f32::MAX, Vec2::ZERO), |best, r| if r.0 < best.0 { r } else { best })
     }
 }
 

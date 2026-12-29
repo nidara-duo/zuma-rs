@@ -27,7 +27,7 @@ pub struct Level {
 const CENTER: Vec2 = vec2(322.0, 248.0);
 const GOLD: u32 = 0xe8b84a;
 
-fn coin(x: f32, y: f32, percent: u32) -> (Vec2, [Option<u32>; 2]) {
+pub fn coin(x: f32, y: f32, percent: u32) -> (Vec2, [Option<u32>; 2]) {
     (vec2(x, y), [Some(percent), None])
 }
 
@@ -117,7 +117,7 @@ fn stars_and_flakes(c: &mut Canvas, frog: Vec2, tries: usize, size: (f32, f32), 
     }
 }
 
-fn soft_shadow(c: &mut Canvas, poly: &[Vec2], center: Vec2, reach: f32, spread: f32, power: f32) {
+pub fn soft_shadow(c: &mut Canvas, poly: &[Vec2], center: Vec2, reach: f32, spread: f32, power: f32) {
     let shift = vec2(5.0, 8.0);
     let coarse = closed(poly, 6.0);
     c.near(center, reach + spread * 2.0, |i, q, c| {
@@ -126,14 +126,14 @@ fn soft_shadow(c: &mut Canvas, poly: &[Vec2], center: Vec2, reach: f32, spread: 
     });
 }
 
-fn fill_shape(c: &mut Canvas, poly: &[Vec2], center: Vec2, reach: f32, paint: impl Fn(Vec2, f32, &mut Px)) {
+pub fn fill_shape(c: &mut Canvas, poly: &[Vec2], center: Vec2, reach: f32, paint: impl Fn(Vec2, f32, &mut Px)) {
     let coarse = closed(poly, 4.0);
     c.shape(center, reach, |q| signed_distance(q + center, &coarse), |q, d, px| {
         paint(q + center, d, px);
     });
 }
 
-fn rim_line(c: &mut Canvas, poly: &[Vec2], width: f32, color: Vec3, bump: f32) {
+pub fn rim_line(c: &mut Canvas, poly: &[Vec2], width: f32, color: Vec3, bump: f32) {
     let line = resample(poly, 3.0);
     for s in line.windows(2) {
         c.stroke(s[0], s[1], (width, width), color, bump);
@@ -141,7 +141,7 @@ fn rim_line(c: &mut Canvas, poly: &[Vec2], width: f32, color: Vec3, bump: f32) {
     }
 }
 
-fn groove(floor: u32, rim: u32) -> GrooveStyle {
+pub fn groove(floor: u32, rim: u32) -> GrooveStyle {
     GrooveStyle {
         floor: rgb(floor),
         floor_mix: 0.75,

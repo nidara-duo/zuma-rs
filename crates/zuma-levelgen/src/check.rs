@@ -1,5 +1,5 @@
 //! Проверка проходимости: автоигрок с человеческой скоростью реакции
-//! играет каждый уровень несколько раз.
+//! играет каждый уровень кампании несколько раз.
 
 use std::fs;
 use std::path::Path;
@@ -48,8 +48,13 @@ pub fn run(dir: &Path) -> Result<()> {
     let mut lines = Vec::new();
     std::thread::scope(|s| {
         let mut handles = Vec::new();
-        for g in &file.graphics {
-            let settings = file.settings[&g.id].clone();
+        let campaign = file.stages.iter().enumerate().flat_map(|(n, s)| s.iter().map(move |l| (n, l)));
+        for (stage, (map, id)) in campaign {
+            let g = file.graphics(map).expect("ссылки проверены при разборе");
+            let mut settings = file.settings[id].clone();
+            if !settings.colors_explicit {
+                settings.colors = (stage as u32 / 3 + 4).min(6);
+            }
             let curves: Result<Vec<_>> = g
                 .curves
                 .iter()
@@ -78,8 +83,7 @@ pub fn run(dir: &Path) -> Result<()> {
                     normal.iter().map(|o| f(o)).sum::<u32>() / normal.len().max(1) as u32
                 };
                 Ok(format!(
-                    "{} {:<22} {}/{GAMES}  {}/{GAMES}  {}/{GAMES} {:>24} с {:>4} {:>6}",
-                    g.id,
+                    "{id:<5} {:<22} {}/{GAMES}  {}/{GAMES}  {}/{GAMES} {:>24} с {:>4} {:>6}",
                     g.name,
                     wins(&results[0]),
                     wins(&results[1]),
