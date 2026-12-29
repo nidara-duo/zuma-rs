@@ -1,0 +1,23 @@
+[package]
+name = "zuma-app"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "zuma"
+path = "src/main.rs"
+
+[dependencies]
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zuma-formats.workspace = true
+zuma-sim.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+directories = "6"
+fontdue = "0.9"
+kira = { version = "0.12", default-features = false, features = ["cpal", "ogg", "vorbis"] }
+macroquad = "0.4.16"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"

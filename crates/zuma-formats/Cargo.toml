@@ -1,0 +1,10 @@
+[package]
+name = "zuma-formats"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+glam.workspace = true
+quick-xml.workspace = true
+serde.workspace = true
+thiserror.workspace = true

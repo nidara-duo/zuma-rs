@@ -1,0 +1,10 @@
+[package]
+name = "zuma-levelgen"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+glam.workspace = true
+image.workspace = true
+zuma-formats.workspace = true
+zuma-sim.workspace = true

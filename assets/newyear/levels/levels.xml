@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Создано программой zuma-levelgen, вручную не править. -->
+<Levels>
+
+<Graphics id="ny01" image="ny01" dispname="Санный путь" curve="ny01" gx="322" gy="248">
+	<TreasurePoint x="-52" y="62" dist1="0" />
+	<TreasurePoint x="700" y="62" dist1="25" />
+	<TreasurePoint x="700" y="436" dist1="40" />
+</Graphics>
+<Settings id="ny01" speed="0.50" start="35" score="1000" colors="4" repeat="50" partime="45" />
+
+<Graphics id="ny02" image="ny02" dispname="Ёлочка" curve="ny02" gx="322" gy="312">
+	<TreasurePoint x="60" y="120" dist1="0" />
+	<TreasurePoint x="590" y="120" dist1="30" />
+	<TreasurePoint x="680" y="330" dist1="45" />
+</Graphics>
+<Settings id="ny02" speed="0.52" start="35" score="1500" colors="4" repeat="48" partime="60" />
+
+<Graphics id="ny03" image="ny03" dispname="Леденцовая река" curve="ny03" gx="322" gy="230">
+	<TreasurePoint x="30" y="200" dist1="20" />
+	<TreasurePoint x="610" y="190" dist1="0" />
+	<TreasurePoint x="322" y="90" dist1="45" />
+</Graphics>
+<Settings id="ny03" speed="0.50" start="30" score="1700" colors="4" repeat="46" danger="450" slowdistance="400" partime="70" />
+
+<Graphics id="ny04" image="ny04" dispname="Ёлочный шар" curve="ny04" gx="322" gy="248">
+	<TreasurePoint x="40" y="130" dist1="0" />
+	<TreasurePoint x="620" y="110" dist1="25" />
+	<TreasurePoint x="610" y="390" dist1="40" />
+	<TreasurePoint x="30" y="390" dist1="50" />
+</Graphics>
+<Settings id="ny04" speed="0.55" start="32" score="2000" colors="4" repeat="44" danger="450" slowdistance="450" partime="75" />
+
+<Graphics id="ny05" image="ny05" dispname="Сердце для мамы" curve="ny05" gx="322" gy="272">
+	<TreasurePoint x="-30" y="400" dist1="0" />
+	<TreasurePoint x="675" y="400" dist1="25" />
+	<TreasurePoint x="322" y="82" dist1="40" />
+</Graphics>
+<Settings id="ny05" speed="0.55" start="40" score="2500" colors="5" repeat="46" partime="95" />
+
+<Graphics id="ny06" image="ny06" dispname="Снежинка" curve="ny06" gx="322" gy="248">
+	<TreasurePoint x="20" y="90" dist1="0" />
+	<TreasurePoint x="-20" y="400" dist1="25" />
+	<TreasurePoint x="650" y="400" dist1="40" />
+</Graphics>
+<Settings id="ny06" speed="0.58" start="34" score="2800" colors="5" repeat="44" danger="480" slowdistance="450" partime="105" />
+
+<Graphics id="ny07" image="ny07" dispname="Две гирлянды" curve="ny07-1" curve2="ny07-2" gx="322" gy="248">
+	<TreasurePoint x="-50" y="248" dist1="0" />
+	<TreasurePoint x="695" y="248" dist2="0" />
+	<TreasurePoint x="140" y="248" dist1="40" dist2="40" />
+</Graphics>
+<Settings id="ny07" speed="0.42" start="20" score="3000" colors="5" repeat="46" danger="380" slowdistance="350" partime="120" />
+
+<Graphics id="ny08" image="ny08" dispname="Снеговик прилёг" curve="ny08" image-top="ny08" gx="168" gy="248">
+	<TreasurePoint x="-45" y="420" dist1="0" />
+	<TreasurePoint x="556" y="330" dist1="25" />
+	<TreasurePoint x="700" y="90" dist1="50" />
+</Graphics>
+<Settings id="ny08" speed="0.62" start="42" score="3200" colors="5" repeat="42" partime="120" />
+
+<Graphics id="ny09" image="ny09" dispname="Полярная звезда" curve="ny09" gx="322" gy="256">
+	<TreasurePoint x="130" y="90" dist1="0" />
+	<TreasurePoint x="520" y="90" dist1="25" />
+	<TreasurePoint x="-20" y="390" dist1="40" />
+	<TreasurePoint x="660" y="390" dist1="50" />
+</Graphics>
+<Settings id="ny09" speed="0.62" start="42" score="3500" colors="6" repeat="44" partime="140" />
+
+<Graphics id="ny10" image="ny10" dispname="Подарок под ёлкой" curve="ny10" image-top="ny10" gx="322" gy="248">
+	<TreasurePoint x="-58" y="445" dist1="0" />
+	<TreasurePoint x="180" y="170" dist1="30" />
+	<TreasurePoint x="480" y="170" dist1="45" />
+	<TreasurePoint x="170" y="330" dist1="55" />
+</Graphics>
+<Settings id="ny10" speed="0.64" start="44" score="4000" colors="6" repeat="42" partime="150" />
+
+<Graphics id="ny11" image="ny11" dispname="2027" curve="ny11" image-top="ny11" gx="322" gy="396">
+	<TreasurePoint x="20" y="400" dist1="0" />
+	<TreasurePoint x="660" y="400" dist1="25" />
+	<TreasurePoint x="216" y="184" dist1="50" />
+</Graphics>
+<Settings id="ny11" speed="0.55" start="30" score="4000" colors="6" repeat="50" partime="170" />
+
+<Graphics id="ny12" image="ny12" dispname="Двенадцать ударов" curve="ny12" gx="322" gy="248">
+	<TreasurePoint x="30" y="100" dist1="0" />
+	<TreasurePoint x="615" y="100" dist1="25" />
+	<TreasurePoint x="10" y="400" dist1="40" />
+	<TreasurePoint x="655" y="330" dist1="55" />
+</Graphics>
+<Settings id="ny12" speed="0.70" start="36" score="5000" colors="6" repeat="42" danger="450" slowdistance="450" slowfactor="3.5" partime="190" />
+
+<StageProgression stage1="ny01,ny02,ny03,ny04,ny05,ny06,ny07,ny08,ny09,ny10,ny11,ny12" diffi1="ny01,ny02,ny03,ny04,ny05,ny06,ny07,ny08,ny09,ny10,ny11,ny12" />
+</Levels>

@@ -1,0 +1,12 @@
+[package]
+name = "zuma-sim"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+glam.workspace = true
+serde.workspace = true
+zuma-formats.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
