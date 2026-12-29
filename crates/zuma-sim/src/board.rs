@@ -35,6 +35,9 @@ pub struct BoardDef {
     pub levels: Vec<Settings>,
     /// Границы видимого поля: за ними пуля считается промахом.
     pub bounds: (Vec2, Vec2),
+    /// Внутренняя видимая область поля (внутри рамки и под HUD),
+    /// в которой шары доступны для попадания и сборки.
+    pub play_bounds: (Vec2, Vec2),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -115,6 +118,8 @@ pub struct Board {
     #[serde(skip)]
     treasures: Vec<TreasurePoint>,
     bounds: (Vec2, Vec2),
+    #[serde(skip)]
+    play_bounds: Option<(Vec2, Vec2)>,
     last_coin: u32,
     next_warning: u32,
     next_ball_id: u64,
@@ -157,6 +162,7 @@ impl Board {
             in_danger: false,
             treasures: def.treasures.clone(),
             bounds: def.bounds,
+            play_bounds: Some(def.play_bounds),
             last_coin: 0,
             next_warning: 0,
             next_ball_id: 0,
@@ -174,7 +180,13 @@ impl Board {
             curve.path = path.clone();
         }
         self.treasures = def.treasures.clone();
+        self.bounds = def.bounds;
+        self.play_bounds = Some(def.play_bounds);
         true
+    }
+
+    fn active_play_bounds(&self) -> (Vec2, Vec2) {
+        self.play_bounds.unwrap_or(self.bounds)
     }
 
     fn survival(&self) -> bool {
@@ -345,10 +357,11 @@ impl Board {
     }
 
     fn hit_test(&self, pos: Vec2) -> Option<(usize, usize)> {
+        let play_bounds = self.active_play_bounds();
         self.curves
             .iter()
             .enumerate()
-            .filter_map(|(c, curve)| curve.hit_test(pos).map(|(i, d)| (c, i, d)))
+            .filter_map(|(c, curve)| curve.hit_test(pos, play_bounds).map(|(i, d)| (c, i, d)))
             .min_by(|a, b| a.2.total_cmp(&b.2))
             .map(|(c, i, _)| (c, i))
     }
@@ -357,6 +370,7 @@ impl Board {
 
     fn advance_curves(&mut self, events: &mut Vec<SimEvent>) {
         let survival = self.survival();
+        let play_bounds = self.active_play_bounds();
         for c in 0..self.curves.len() {
             let mut out = Vec::new();
             let mut spawner = Spawner { rng: &mut self.rng, next_id: &mut self.next_ball_id };
@@ -364,6 +378,7 @@ impl Board {
                 &self.settings,
                 survival,
                 self.stats.ticks,
+                play_bounds,
                 &mut spawner,
                 &mut out,
             );
@@ -436,13 +451,16 @@ impl Board {
                 PowerUpKind::Backwards => self.curves[curve].backward_ticks = 300,
                 PowerUpKind::Accuracy => self.accuracy_ticks = ACCURACY_TICKS,
                 PowerUpKind::Bomb => {
+                    let (bmin, bmax) = self.active_play_bounds();
                     for c in 0..self.curves.len() {
                         for i in 0..self.curves[c].balls.len() {
                             let ball = &self.curves[c].balls[i];
                             let at = self.curves[c].ball_pos(ball);
                             let color = ball.color;
+                            let visible = at.cmpge(bmin).all() && at.cmple(bmax).all();
                             if ball.is_exploding()
                                 || ball.wp < 0.0
+                                || !visible
                                 || at.distance_squared(pos) >= BOMB_RADIUS * BOMB_RADIUS
                             {
                                 continue;
@@ -504,6 +522,7 @@ impl Board {
 
     fn spawn_power_ups(&mut self) {
         let now = self.stats.ticks;
+        let (bmin, bmax) = self.active_play_bounds();
         for curve in &mut self.curves {
             for (slot, kind) in PowerUpKind::ALL.into_iter().enumerate() {
                 let freq = self.settings.power_freq[slot];
@@ -517,7 +536,11 @@ impl Board {
                 let plain: Vec<usize> = (0..curve.balls.len())
                     .filter(|&i| {
                         let b = &curve.balls[i];
-                        !b.is_exploding() && b.power_up.is_none() && b.wp > 0.0 && b.wp < end
+                        if b.is_exploding() || b.power_up.is_some() || b.wp <= 0.0 || b.wp >= end {
+                            return false;
+                        }
+                        let p = curve.path.sample(b.wp);
+                        !p.in_tunnel && p.pos.cmpge(bmin).all() && p.pos.cmple(bmax).all()
                     })
                     .collect();
                 if let Some(&i) = self.rng.pick(&plain) {

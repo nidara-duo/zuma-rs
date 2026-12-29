@@ -82,6 +82,14 @@ fn missing_path() -> Arc<CurvePath> {
     Arc::new(CurvePath::from_points(&raw).expect("две конечные точки"))
 }
 
+fn path_in_play(path: &CurvePath, ball: &Ball, play_bounds: (Vec2, Vec2)) -> bool {
+    if ball.wp < 0.0 {
+        return false;
+    }
+    let pos = path.sample(ball.wp).pos;
+    pos.cmpge(play_bounds.0).all() && pos.cmple(play_bounds.1).all()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CurveState {
     /// В сохранение не пишется: восстанавливается из файла карты.
@@ -236,12 +244,17 @@ impl CurveState {
         {
             let color = self.next_color(s, spawner.rng);
             let wp = self.balls.first().map_or(0.0, |b| b.wp) - BALL_DIAMETER;
+            // Бывший хвост (теперь `balls[1]`) уже касается нового шара сзади:
+            // иначе `push_forward` принял бы рождение шара за столкновение сегментов.
+            if let Some(prev) = self.balls.first_mut() {
+                prev.touching = true;
+            }
             let ball = Ball {
                 id: spawner.id(),
                 color,
                 wp,
                 prev_wp: wp,
-                touching: !self.balls.is_empty(),
+                touching: false,
                 power_up: None,
                 suck_count: 0,
                 combo_count: 0,
@@ -278,22 +291,27 @@ impl CurveState {
         s: &Settings,
         survival: bool,
         ticks: u32,
+        play_bounds: (Vec2, Vec2),
         spawner: &mut Spawner,
         out: &mut Vec<Outcome>,
     ) {
         self.remember_positions();
         self.age_power_ups();
-        self.remove_exploded();
+        self.remove_exploded(play_bounds);
         self.update_speed(s, survival, ticks);
         self.spawn(s, spawner);
-        self.merge_bullets(s, spawner, out);
-        self.pull_together();
+        self.merge_bullets(s, play_bounds, spawner, out);
+        self.pull_together(play_bounds);
         self.move_chain();
-        self.push_forward(out);
+        self.push_forward(play_bounds, out);
         self.slow_ticks = self.slow_ticks.saturating_sub(1);
         if let Some(b) = self.balls.last() {
             self.cleared_wp = b.wp.max(0.0);
         }
+    }
+
+    fn ball_in_play(&self, ball: &Ball, play_bounds: (Vec2, Vec2)) -> bool {
+        path_in_play(&self.path, ball, play_bounds)
     }
 
     /// Затягивание в череп после поражения.
@@ -327,7 +345,7 @@ impl CurveState {
         }
     }
 
-    fn remove_exploded(&mut self) {
+    fn remove_exploded(&mut self, play_bounds: (Vec2, Vec2)) {
         let mut kept: Vec<Ball> = Vec::with_capacity(self.balls.len());
         let mut removed_combo = None;
         for mut ball in self.balls.drain(..) {
@@ -339,13 +357,17 @@ impl CurveState {
                     continue;
                 }
             }
-            if let (Some(combo), Some(prev)) = (removed_combo.take(), kept.last())
-                && !ball.is_exploding()
-                && !prev.is_exploding()
-                && ball.color == prev.color
-            {
-                ball.suck_count = SUCK_START;
-                ball.combo_count = combo.saturating_add(1);
+            if let Some(combo) = removed_combo.take() {
+                ball.touching = false;
+                if let Some(prev) = kept.last()
+                    && !ball.is_exploding()
+                    && !prev.is_exploding()
+                    && ball.color == prev.color
+                    && path_in_play(&self.path, prev, play_bounds)
+                {
+                    ball.suck_count = SUCK_START;
+                    ball.combo_count = combo.saturating_add(1);
+                }
             }
             kept.push(ball);
         }
@@ -394,7 +416,13 @@ impl CurveState {
         }
     }
 
-    fn merge_bullets(&mut self, s: &Settings, spawner: &mut Spawner, out: &mut Vec<Outcome>) {
+    fn merge_bullets(
+        &mut self,
+        s: &Settings,
+        play_bounds: (Vec2, Vec2),
+        spawner: &mut Spawner,
+        out: &mut Vec<Outcome>,
+    ) {
         for i in 0..self.merging.len() {
             match self.index_of(self.merging[i].target) {
                 Some(t) => self.merging[i].wp_hint = self.balls[t].wp,
@@ -404,7 +432,7 @@ impl CurveState {
         }
         while let Some(i) = self.merging.iter().position(|m| m.hit_percent >= 1.0) {
             let m = self.merging.remove(i);
-            self.finish_merge(m, spawner, out);
+            self.finish_merge(m, play_bounds, spawner, out);
         }
     }
 
@@ -422,7 +450,13 @@ impl CurveState {
         }
     }
 
-    fn finish_merge(&mut self, m: MergingBullet, spawner: &mut Spawner, out: &mut Vec<Outcome>) {
+    fn finish_merge(
+        &mut self,
+        m: MergingBullet,
+        play_bounds: (Vec2, Vec2),
+        spawner: &mut Spawner,
+        out: &mut Vec<Outcome>,
+    ) {
         let slot = self.slot_of(&m);
         let wp = slot.map_or(m.wp_hint, |slot| self.landing_wp(slot, m.side));
         let slot = slot.unwrap_or(0);
@@ -451,12 +485,17 @@ impl CurveState {
         }
         self.settle_positions();
         self.balls[slot].touching = slot > 0 && self.touches(slot);
-        match self.check_set(slot, 0) {
+        if slot + 1 < self.balls.len() && self.touches(slot + 1) {
+            self.balls[slot + 1].touching = true;
+            self.balls[slot + 1].suck_count = 0;
+            self.balls[slot + 1].combo_count = 0;
+        }
+        match self.check_set(slot, 0, play_bounds) {
             Some(found) => out.push(Outcome::Matched(found)),
             None => {
                 self.balls[slot].gap_bonus = 0;
                 self.balls[slot].gap_count = 0;
-                if !self.attracts_across_gap(slot) {
+                if !self.attracts_across_gap(slot, play_bounds) {
                     out.push(Outcome::Missed);
                 }
             }
@@ -465,25 +504,29 @@ impl CurveState {
 
     /// Стянется ли шар с одноцветным соседом через просвет: такая вставка —
     /// заготовка для сбора и серию не прерывает.
-    fn attracts_across_gap(&self, i: usize) -> bool {
+    fn attracts_across_gap(&self, i: usize, play_bounds: (Vec2, Vec2)) -> bool {
         let linked = |a: usize, b: usize| {
             !self.touches(b)
                 && self.balls[a].color == self.balls[b].color
                 && !self.balls[a].is_exploding()
                 && !self.balls[b].is_exploding()
+                && self.ball_in_play(&self.balls[a], play_bounds)
+                && self.ball_in_play(&self.balls[b], play_bounds)
         };
         (i > 0 && linked(i - 1, i)) || (i + 1 < self.balls.len() && linked(i, i + 1))
     }
 
     /// Проверка «три в ряд» вокруг шара `i`; найденная группа взрывается.
-    fn check_set(&mut self, i: usize, combo: u8) -> Option<Match> {
-        if self.balls[i].is_exploding() {
+    /// Шары, ещё не вышедшие на видимое поле, в сборке не участвуют.
+    fn check_set(&mut self, i: usize, combo: u8, play_bounds: (Vec2, Vec2)) -> Option<Match> {
+        if self.balls[i].is_exploding() || !self.ball_in_play(&self.balls[i], play_bounds) {
             return None;
         }
         let same = |a: usize, b: usize| {
             self.touches(b.max(a))
                 && self.balls[a].color == self.balls[b].color
                 && !self.balls[a].is_exploding()
+                && self.ball_in_play(&self.balls[a], play_bounds)
         };
         let (mut lo, mut hi) = (i, i);
         while lo > 0 && same(lo - 1, lo) {
@@ -523,13 +566,17 @@ impl CurveState {
 
     /// Притяжение одноцветных краёв просвета. Сама встреча обрабатывается
     /// в `push_forward`: куски могут сойтись и от обычного толчка.
-    fn pull_together(&mut self) {
+    fn pull_together(&mut self, play_bounds: (Vec2, Vec2)) {
         let mut i = 1;
         while i < self.balls.len() {
             let (a, b) = (&self.balls[i - 1], &self.balls[i]);
             let room = BALL_DIAMETER + self.merge_room(i);
             let apart = b.wp - a.wp > room + TOUCH_EPS;
-            let attracted = a.color == b.color && !a.is_exploding() && !b.is_exploding();
+            let attracted = a.color == b.color
+                && !a.is_exploding()
+                && !b.is_exploding()
+                && self.ball_in_play(a, play_bounds)
+                && self.ball_in_play(b, play_bounds);
             if !apart {
                 i += 1;
                 continue;
@@ -562,12 +609,12 @@ impl CurveState {
             <= BALL_DIAMETER + self.merge_room(i) + TOUCH_EPS
     }
 
-    fn collide_segments(&mut self, i: usize, out: &mut Vec<Outcome>) {
+    fn collide_segments(&mut self, i: usize, play_bounds: (Vec2, Vec2), out: &mut Vec<Outcome>) {
         let combo = self.balls[i].combo_count;
         self.balls[i].suck_count = 0;
         self.balls[i].combo_count = 0;
         out.push(Outcome::Collided { pos: self.ball_pos(&self.balls[i]) });
-        if let Some(found) = self.check_set(i, combo) {
+        if let Some(found) = self.check_set(i, combo, play_bounds) {
             if combo > 0 {
                 let mut end = i;
                 while end + 1 < self.balls.len() && self.touches(end + 1) {
@@ -620,12 +667,12 @@ impl CurveState {
         }
     }
 
-    fn push_forward(&mut self, out: &mut Vec<Outcome>) {
+    fn push_forward(&mut self, play_bounds: (Vec2, Vec2), out: &mut Vec<Outcome>) {
         self.settle_positions();
         for i in 1..self.balls.len() {
             let touching = self.touches_with_room(i);
             if touching && !self.balls[i].touching {
-                self.collide_segments(i, out);
+                self.collide_segments(i, play_bounds, out);
             }
             self.balls[i].touching = touching;
         }
@@ -636,16 +683,17 @@ impl CurveState {
 
     // ---------------------------------------------------------- пули
 
-    /// Ближайший шар, в который попала пуля: (индекс, квадрат расстояния).
-    pub fn hit_test(&self, pos: Vec2) -> Option<(usize, f32)> {
+    /// Ближайший видимый шар, в который попала пуля: (индекс, квадрат расстояния).
+    pub fn hit_test(&self, pos: Vec2, play_bounds: (Vec2, Vec2)) -> Option<(usize, f32)> {
         self.balls
             .iter()
             .enumerate()
             .filter(|(_, b)| !b.is_exploding() && b.wp >= 0.0)
             .filter_map(|(i, b)| {
                 let p = self.path.sample(b.wp);
+                let visible = p.pos.cmpge(play_bounds.0).all() && p.pos.cmple(play_bounds.1).all();
                 let d = p.pos.distance_squared(pos);
-                (!p.in_tunnel && d < BALL_DIAMETER * BALL_DIAMETER).then_some((i, d))
+                (!p.in_tunnel && visible && d < BALL_DIAMETER * BALL_DIAMETER).then_some((i, d))
             })
             .min_by(|a, b| a.1.total_cmp(&b.1))
     }

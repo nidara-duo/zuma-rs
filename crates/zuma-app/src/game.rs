@@ -22,7 +22,7 @@ const MUSIC_COOLDOWN: f32 = 5.0;
 const RECOIL: f32 = 18.0;
 /// Кадров анимации качения у каждого цвета.
 const FRAMES: [f32; 6] = [47.0, 50.0, 50.0, 50.0, 51.0, 50.0];
-const MENU_BUTTON: Rect = Rect::new(1123.0, 2.0, 130.0, 40.0);
+const MENU_BUTTON: Rect = Rect::new(1122.0, 2.0, 128.0, 38.0);
 
 pub struct Player {
     pub aim: Vec2,
@@ -446,8 +446,9 @@ impl Game {
         let visible = |p: Vec2| p.x > -30.0 && p.x < W + 30.0 && p.y > -30.0 && p.y < H + 30.0;
         for curve in &self.board.curves {
             for ball in curve.balls.iter().filter(|b| !b.is_exploding()) {
-                if let Some((_, at, _)) = spot(curve, ball).filter(|s| visible(s.1)) {
-                    let color = Color::new(1.0, 1.0, 1.0, 0.5);
+                if let Some((wp, at, _)) = spot(curve, ball).filter(|s| visible(s.1)) {
+                    let a = ((wp + 32.0) / 32.0).clamp(0.0, 1.0);
+                    let color = Color::new(1.0, 1.0, 1.0, 0.5 * a);
                     sprite(&tex.objects, shadow, at + vec2(-4.0, 6.0), vec2(48.0, 50.0), 0.0, color);
                 }
             }
@@ -464,7 +465,8 @@ impl Game {
                     sprite(&tex.objects, src, at, vec2(105.0, 120.0), turn, TINTS[ball.color as usize]);
                     continue;
                 }
-                draw_ball(tex, ball.color, wp, at, angle);
+                let a = ((wp + 32.0) / 32.0).clamp(0.0, 1.0);
+                draw_ball_tinted(tex, ball.color, wp, at, angle, fade(WHITE, a));
                 if let Some(power) = ball.power_up {
                     let row = match power.kind {
                         PowerUpKind::Accuracy => 2400.0,
@@ -565,18 +567,19 @@ impl Game {
     }
 
     fn draw_hud(&self, ui: &mut Ui, tex: &Textures) -> bool {
-        let src = Rect::new(0.0, 51.0, W, 730.0);
-        sprite(&tex.hud, src, vec2(W / 2.0, 359.0), vec2(W, 730.0), 0.0, WHITE);
+        let src = Rect::new(0.0, 56.0, W, H);
+        sprite(&tex.hud, src, vec2(W / 2.0, H / 2.0), vec2(W, H), 0.0, WHITE);
 
         let lives = self.session.lives;
-        let icon = Rect::new(40.0, 18.0, 40.0, 36.0);
+        let icon = Rect::new(41.0, 18.0, 39.0, 36.0);
         if self.board.mode == GameMode::Adventure {
             let shown = if lives > 3 { 1 } else { lives };
             for i in 0..shown {
-                sprite(&tex.hud, icon, vec2(57.0 + 40.0 * i as f32, 22.0), vec2(36.0, 32.0), 0.0, WHITE);
+                let x = if lives > 3 { 64.0 } else { 60.0 + 37.0 * i as f32 };
+                sprite(&tex.hud, icon, vec2(x, 21.0), vec2(33.0, 30.0), 0.0, WHITE);
             }
             if lives > 3 {
-                ui.text(&format!("× {lives}"), vec2(82.0, 31.0), 26.0, Face::Title, CREAM, Align::Left);
+                ui.text(&format!("× {lives}"), vec2(88.0, 29.0), 24.0, Face::Title, CREAM, Align::Left);
             }
         }
         let badge = match &self.play {
@@ -592,26 +595,32 @@ impl Game {
             Play::Practice { rank, .. } => RANKS[*rank].split(' ').next().unwrap_or("").into(),
             Play::Survival { rank, .. } => format!("ст. {}", rank * LEVELS_PER_RANK + self.board.level + 1),
         };
-        ui.text(&badge, vec2(460.0, 28.0), 23.0, Face::Title, CREAM, Align::Center);
+        let mut badge_size = 20.0;
+        badge_size *= (78.0 / ui.measure(&badge, badge_size, Face::Title).max(1.0)).min(1.0);
+        ui.text(&badge, vec2(457.0, 16.0 + badge_size * 0.30), badge_size, Face::Title, CREAM, Align::Center);
+
         let color = if self.beaten { GOLD } else { CREAM };
         let score = number(self.shown_score.round() as u32);
-        ui.text(&score, vec2(640.0, 30.0), 27.0, Face::Body, color, Align::Center);
+        let mut score_size = 24.0;
+        score_size *= (130.0 / ui.measure(&score, score_size, Face::Body).max(1.0)).min(1.0);
+        ui.text(&score, vec2(640.0, 15.5 + score_size * 0.35), score_size, Face::Body, color, Align::Center);
 
+        let full = self.board.target_reached.is_some();
         let part = self.board.gauge();
-        let (y, len) = if self.board.target_reached.is_some() { (0.0, 96.0) } else { (28.0, 96.0 * part) };
+        let (y, len) = if full { (1.0, 92.0) } else { (28.0, 92.0 * part) };
         if len >= 2.0 {
-            let src = Rect::new(773.0, y, len, 28.0);
-            sprite(&tex.hud, src, vec2(772.0 + len / 2.0, 20.0), vec2(len, 28.0), 0.0, WHITE);
+            let src = Rect::new(774.0, y, len, 25.0);
+            sprite(&tex.hud, src, vec2(774.0 + len / 2.0, 16.0), vec2(len, 24.0), 0.0, WHITE);
         }
 
-        // Рекорд и время — в нижних углах, поверх полосы рамки.
+        // Рекорд и время — в нижних углах, строго над полосой рамки.
         let goal = if self.beaten {
             Some("Это новый рекорд!".to_owned())
         } else {
             (self.record > 0).then(|| format!("Рекорд: {}", number(self.record)))
         };
         if let Some(text) = goal {
-            plate(ui, &text, 40.0, true);
+            plate(ui, &text, 34.0, true);
         }
         if self.show_clock {
             let spent = self.board.stats.seconds();
@@ -621,7 +630,7 @@ impl Game {
             } else {
                 format!("Время {}   бонус до {}", clock(spent), clock(ace))
             };
-            plate(ui, &text, W - 40.0, false);
+            plate(ui, &text, W - 34.0, false);
         }
         ui.button(tex, MENU_BUTTON, "Меню", true)
     }
@@ -645,12 +654,16 @@ fn plate(ui: &Ui, text: &str, x: f32, left: bool) {
     let size = 20.0;
     let w = ui.measure(text, size, Face::Body) + 24.0;
     let from = if left { x } else { x - w };
-    draw_rectangle(from, 676.0, w, 28.0, Color::new(0.03, 0.05, 0.10, 0.62));
-    ui.text(text, vec2(from + 12.0, 697.0), size, Face::Body, CREAM, Align::Left);
+    draw_rectangle(from, 668.0, w, 28.0, Color::new(0.03, 0.05, 0.10, 0.68));
+    ui.text(text, vec2(from + 12.0, 689.0), size, Face::Body, CREAM, Align::Left);
 }
 
 fn draw_ball(tex: &Textures, color: u8, wp: f32, at: Vec2, angle: f32) {
+    draw_ball_tinted(tex, color, wp, at, angle, WHITE);
+}
+
+fn draw_ball_tinted(tex: &Textures, color: u8, wp: f32, at: Vec2, angle: f32, tint: Color) {
     let frame = wp.rem_euclid(FRAMES[color as usize]).floor();
     let src = Rect::new(48.0 * f32::from(color), 48.0 * frame, 48.0, 48.0);
-    sprite(&tex.objects, src, at, Vec2::splat(48.0), angle, WHITE);
+    sprite(&tex.objects, src, at, Vec2::splat(48.0), angle, tint);
 }

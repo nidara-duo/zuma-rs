@@ -228,13 +228,16 @@ impl Ui {
         let pressed = over && self.down;
         let x = if pressed { 377.0 } else if over { 197.0 } else { 17.0 };
         let tint = if enabled { WHITE } else { Color::new(0.55, 0.58, 0.60, 0.85) };
-        three_slice(&tex.menu, Rect::new(x, 532.0, 161.0, 58.0), 36.0, r, tint);
-        let mut size = r.h * 0.46;
-        let width = self.measure(label, size, Face::Title);
-        size *= ((r.w - r.h * 0.9) / width).min(1.0);
+        three_slice(&tex.menu, Rect::new(x, 532.0, 160.0, 58.0), 26.0, r, tint);
+        let arrow = matches!(label, "<" | ">");
+        let face = if arrow { Face::Body } else { Face::Title };
+        let mut size = r.h * if arrow { 0.56 } else { 0.46 };
+        let width = self.measure(label, size, face).max(1.0);
+        let pad = (r.h * 0.65).min(r.w * 0.34);
+        size *= ((r.w - pad) / width).min(1.0);
         let color = if enabled { CREAM } else { DIM };
-        let y = r.y + r.h * 0.5 + size * 0.30 - r.h * 0.03;
-        self.text(label, vec2(r.x + r.w / 2.0, y), size, Face::Title, color, Align::Center);
+        let y = r.y + r.h * 0.5 + size * if arrow { 0.32 } else { 0.30 } - r.h * 0.02;
+        self.text(label, vec2(r.x + r.w / 2.0, y), size, face, color, Align::Center);
         let hit = over && self.clicked;
         if hit {
             self.sounds.push("button1");
@@ -253,21 +256,36 @@ impl Ui {
 
     /// Каменная панель с зелёным сукном.
     pub fn panel(&self, tex: &Textures, r: Rect) {
-        let src = Rect::new(16.0, 0.0, 345.0, 347.0);
-        let (corner, dest) = (64.0, 52.0);
-        let xs = [(0.0, corner, r.x, dest), (corner, src.w - 2.0 * corner, r.x + dest, r.w - 2.0 * dest), (src.w - corner, corner, r.x + r.w - dest, dest)];
-        let ys = [(0.0, corner, r.y, dest), (corner, src.h - 2.0 * corner, r.y + dest, r.h - 2.0 * dest), (src.h - corner, corner, r.y + r.h - dest, dest)];
+        // Углы 52×52 и ровные участки из 4 кирпичиков без швов (x=101..196, y=119..215).
+        let (cap_src, cap_dst) = (52.0, 42.0);
+        let scale = cap_dst / cap_src;
+        let xs = [
+            (17.0, cap_src, r.x, cap_dst),
+            (101.0, 95.0, r.x + cap_dst, (r.w - 2.0 * cap_dst).max(0.0)),
+            (307.0, cap_src, r.x + r.w - cap_dst, cap_dst),
+        ];
+        let ys = [
+            (0.0, cap_src, r.y, cap_dst),
+            (119.0, 96.0, r.y + cap_dst, (r.h - 2.0 * cap_dst).max(0.0)),
+            (295.0, cap_src, r.y + r.h - cap_dst, cap_dst),
+        ];
         for (j, &(sy, sh, dy, dh)) in ys.iter().enumerate() {
+            if dh <= 0.0 {
+                continue;
+            }
             for (i, &(sx, sw, dx, dw)) in xs.iter().enumerate() {
+                if dw <= 0.0 {
+                    continue;
+                }
                 // Кирпичики по краям повторяем, а не растягиваем.
                 let repeat = |len: f32, unit: f32| (len / unit).round().max(1.0) as usize;
-                let nx = if i == 1 && j != 1 { repeat(dw, sw * dest / corner) } else { 1 };
-                let ny = if j == 1 && i != 1 { repeat(dh, sh * dest / corner) } else { 1 };
+                let nx = if i == 1 && j != 1 { repeat(dw, sw * scale) } else { 1 };
+                let ny = if j == 1 && i != 1 { repeat(dh, sh * scale) } else { 1 };
                 let part = vec2(dw / nx as f32, dh / ny as f32);
                 for ty in 0..ny {
                     for tx in 0..nx {
                         let at = vec2(dx + part.x * (tx as f32 + 0.5), dy + part.y * (ty as f32 + 0.5));
-                        sprite(&tex.menu, Rect::new(src.x + sx, src.y + sy, sw, sh), at, part + 0.4, 0.0, WHITE);
+                        sprite(&tex.menu, Rect::new(sx, sy, sw, sh), at, part + 0.6, 0.0, WHITE);
                     }
                 }
             }
@@ -291,10 +309,10 @@ impl Ui {
     /// Флажок с подписью. Возвращает `true` при переключении.
     pub fn checkbox(&mut self, tex: &Textures, at: Vec2, label: &str, value: &mut bool) -> bool {
         let width = 70.0 + self.measure(label, 26.0, Face::Body);
-        let (_, hit) = self.area(Rect::new(at.x, at.y - 28.0, width, 56.0));
+        let (_, hit) = self.area(Rect::new(at.x, at.y - 26.0, width, 52.0));
         *value ^= hit;
-        let x = if *value { 8.0 } else { 84.0 };
-        sprite(&tex.menu, Rect::new(x, 460.0, 64.0, 64.0), at + vec2(28.0, 2.0), vec2(56.0, 56.0), 0.0, WHITE);
+        let x = if *value { 9.0 } else { 84.0 };
+        sprite(&tex.menu, Rect::new(x, 462.0, 62.0, 58.0), at + vec2(26.0, 0.0), vec2(52.0, 48.0), 0.0, WHITE);
         self.text(label, at + vec2(66.0, 8.0), 26.0, Face::Body, CREAM, Align::Left);
         hit
     }
@@ -303,17 +321,29 @@ impl Ui {
 /// Растягивает середину, сохраняя края.
 fn three_slice(tex: &Texture2D, src: Rect, cap: f32, r: Rect, tint: Color) {
     let k = r.h / src.h;
-    let side = cap * k;
+    let side = (cap * k).min(r.w * 0.5);
+    let src_cap = side / k;
     let mid = r.w - 2.0 * side;
     let cy = r.y + r.h / 2.0;
-    let parts = [
-        (src.x, cap, r.x + side / 2.0, side),
-        (src.x + cap, src.w - 2.0 * cap, r.x + r.w / 2.0, mid + 0.6),
-        (src.x + src.w - cap, cap, r.x + r.w - side / 2.0, side),
-    ];
-    for (sx, sw, x, w) in parts {
-        sprite(tex, Rect::new(sx, src.y, sw, src.h), vec2(x, cy), vec2(w, r.h), 0.0, tint);
+    sprite(tex, Rect::new(src.x, src.y, src_cap, src.h), vec2(r.x + side / 2.0, cy), vec2(side, r.h), 0.0, tint);
+    if mid > 0.5 {
+        sprite(
+            tex,
+            Rect::new(src.x + cap, src.y, src.w - 2.0 * cap, src.h),
+            vec2(r.x + r.w / 2.0, cy),
+            vec2(mid + 0.6, r.h),
+            0.0,
+            tint,
+        );
     }
+    sprite(
+        tex,
+        Rect::new(src.x + src.w - src_cap, src.y, src_cap, src.h),
+        vec2(r.x + r.w - side / 2.0, cy),
+        vec2(side, r.h),
+        0.0,
+        tint,
+    );
 }
 
 #[cfg(test)]

@@ -66,6 +66,7 @@ pub fn run(dir: &Path) -> Result<()> {
                     mode: GameMode::Practice,
                     levels: vec![settings.clone()],
                     bounds: (vec2(-124.0, -20.0), vec2(769.0, 500.0)),
+                    play_bounds: (vec2(-92.0, 24.0), vec2(737.0, 467.0)),
                 };
                 let results: Vec<Vec<Outcome>> = [45, 75, 110]
                     .into_iter()

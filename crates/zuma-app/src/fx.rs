@@ -54,7 +54,7 @@ impl Fx {
         // Примерная ширина строки: точная здесь не нужна.
         let width = |text: &str, size: f32| text.chars().count() as f32 * size * 0.42;
         let half = width(&text, size) / 2.0;
-        let mut pos = vec2(pos.x.clamp(40.0 + half, 1240.0 - half), pos.y.clamp(90.0, 660.0));
+        let mut pos = vec2(pos.x.clamp(40.0 + half, 1240.0 - half), pos.y.clamp(108.0, 645.0));
         // Соседние надписи не накладываем друг на друга.
         let clash = |l: &Label, pos: Vec2| {
             let near = (l.pos - pos).abs();
@@ -128,7 +128,7 @@ impl Fx {
         self.shake = (self.shake - dt * 22.0).max(0.0);
         for l in &mut self.labels {
             l.age += dt;
-            l.pos.y -= 34.0 * dt;
+            l.pos.y = (l.pos.y - 34.0 * dt).max(74.0);
         }
         self.labels.retain(|l| l.age < l.life);
         for s in &mut self.sparks {

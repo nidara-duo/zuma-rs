@@ -30,6 +30,7 @@ fn def(mode: GameMode, settings: Settings) -> BoardDef {
         mode,
         levels: vec![settings],
         bounds: (Vec2::new(-20.0, -20.0), Vec2::new(660.0, 500.0)),
+        play_bounds: (Vec2::new(0.0, 24.0), Vec2::new(640.0, 468.0)),
     }
 }
 
@@ -339,6 +340,89 @@ fn long_random_games_keep_invariants() {
             s.spawn(move || play(GameMode::Survival, seed, 12_500));
         }
     });
+}
+
+#[test]
+fn spawned_triples_do_not_auto_explode_or_score() {
+    // Даём 100% повтора одного цвета: цепочка рождает одинаковые шары подряд,
+    // но без выстрелов игрока ни один шар не должен взрываться сам по себе.
+    let settings = Settings {
+        speed: 0.8,
+        start: 10,
+        repeat: 100,
+        colors: 4,
+        power_freq: [0; 4],
+        treasure_freq: 0,
+        ..Settings::default()
+    };
+    let mut board = Board::new(&def(GameMode::Practice, settings), 0, 1);
+    let mut events = Vec::new();
+    // Проходим интро и стартовый выкат, затем даём шарам выезжать ещё 10 секунд без выстрелов.
+    for _ in 0..1500 {
+        board.tick(&IDLE, &mut events);
+        check_invariants(&board);
+    }
+    assert!(matches!(board.phase, Phase::Playing));
+    assert_eq!(board.score, 0, "очки не должны начисляться сами по себе");
+    assert_eq!(board.chain, 0);
+    assert_eq!(board.stats.balls, 0);
+    assert!(
+        !events.iter().any(|e| matches!(e, SimEvent::BallsExploded { .. } | SimEvent::BallsCollided { .. })),
+        "рождение шаров не должно вызывать взрывы или столкновения: {events:?}"
+    );
+}
+
+#[test]
+fn offscreen_spawn_balls_cannot_be_hit_or_matched() {
+    // Путь начинается сверху за экраном (y = -80) и входит в видимую область на y = 24.
+    let raw: Vec<_> = (0..400).map(|i| (Vec2::new(320.0, -80.0 + i as f32), false, 1)).collect();
+    let path = Arc::new(CurvePath::from_points(&raw).unwrap());
+    let board_def = BoardDef {
+        curves: vec![path],
+        frog: Vec2::new(320.0, 240.0),
+        treasures: Vec::new(),
+        mode: GameMode::Practice,
+        levels: vec![quiet()],
+        bounds: (Vec2::new(-124.0, -20.0), Vec2::new(769.0, 500.0)),
+        play_bounds: (Vec2::new(-92.0, 24.0), Vec2::new(737.0, 467.0)),
+    };
+    let mut board = Board::new(&board_def, 0, 1);
+    board.phase = Phase::Playing;
+    board.curves[0].spawning_stopped = true;
+    // Три одинаковых шара стоят выше границы HUD (y = -44, -12, +20 — все < 24).
+    board.curves[0].balls = vec![ball(1, 2, 36.0), ball(2, 2, 68.0), ball(3, 2, 100.0)];
+    board.curves[0].balls[1].touching = true;
+    board.curves[0].balls[2].touching = true;
+    board.frog.current = 2;
+
+    // Стреляем прямо вверх в точку появления шаров: пуля должна пролететь мимо.
+    let mut events = Vec::new();
+    board.tick(&Input { aim: Vec2::new(320.0, 0.0), fire: true, swap: false }, &mut events);
+    events.extend(run(&mut board, 100));
+    assert_eq!(board.score, 0);
+    assert_eq!(board.curves[0].balls.len(), 3);
+    assert!(!events.iter().any(|e| matches!(e, SimEvent::BallMerged { .. } | SimEvent::BallsExploded { .. })));
+
+    // Теперь передвинем один шар в видимую зону (y = 32), а два оставим скрытыми (y = -32, 0):
+    // выстрел в видимый шар не должен тайно складываться со скрытыми шарами за HUD.
+    board.curves[0].balls = vec![ball(1, 2, 48.0), ball(2, 2, 80.0), ball(3, 2, 112.0)];
+    board.curves[0].balls[1].touching = true;
+    board.curves[0].balls[2].touching = true;
+    let events = shoot_at(&mut board, 2, 8.0, 2);
+    assert_eq!(board.score, 0);
+    assert!(!events.iter().any(|e| matches!(e, SimEvent::BallsExploded { .. })));
+    assert_eq!(board.curves[0].balls.len(), 4);
+}
+
+#[test]
+fn wrong_color_before_existing_triple_does_not_explode_it() {
+    let mut board = staged(&[(1, 900.0), (1, 932.0), (1, 964.0)]);
+    // Сбрасываем touching на первом шаре, имитируя край разрыва.
+    board.curves[0].balls[0].touching = false;
+    let events = shoot_at(&mut board, 0, -8.0, 2);
+    assert_eq!(board.score, 0);
+    assert!(!events.iter().any(|e| matches!(e, SimEvent::BallsExploded { .. })));
+    assert_eq!(board.curves[0].balls.len(), 4);
 }
 
 #[test]
