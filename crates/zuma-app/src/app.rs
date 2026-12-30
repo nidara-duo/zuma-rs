@@ -433,7 +433,12 @@ impl App {
             (self.ui.mouse, self.ui.clicked, self.ui.down) = real;
             self.confirm_new_game();
         }
-        self.fx.draw(&self.tex);
+        // На экране поздравления и в итогах салют рисуется под панелью, чтобы не перекрывать текст.
+        let fx_behind = self.screen == Screen::Greeting
+            || (self.screen == Screen::Play && matches!(self.overlay, Overlay::Report(_)));
+        if !fx_behind {
+            self.fx.draw(&self.tex);
+        }
         for name in self.ui.sounds.drain(..) {
             self.audio.play_ex(name, if name == "button2" { 0.35 } else { 0.8 }, 0.0, 0.0);
         }
@@ -468,6 +473,7 @@ impl App {
     fn greeting_screen(&mut self) {
         self.audio.music(Music::NewYear);
         self.backdrop(0.0);
+        self.fx.draw(&self.tex);
         let lines: Vec<&str> = self.greeting.lines().collect();
         let step = (380.0 / lines.len().max(1) as f32).min(42.0);
         let height = step * lines.len() as f32 + 200.0;
@@ -527,17 +533,19 @@ impl App {
             }
             let badge_w = self
                 .ui
-                .measure(&name, 23.0, Face::Title)
+                .measure(&name, 22.0, Face::Title)
                 .max(self.ui.measure(&score_line, 19.0, Face::Body))
-                .clamp(150.0, 340.0)
+                .clamp(160.0, 320.0)
                 + 32.0;
             let badge = Rect::new(r.x + r.w + 18.0, r.y + 4.0, badge_w, 60.0);
-            draw_rectangle(badge.x, badge.y, badge.w, badge.h, Color::new(0.04, 0.16, 0.18, 0.88));
-            draw_rectangle_lines(badge.x, badge.y, badge.w, badge.h, 2.5, fade(GOLD, 0.85));
+            draw_rectangle(badge.x + 3.0, badge.y + 4.0, badge.w, badge.h, Color::new(0.0, 0.0, 0.0, 0.40));
+            draw_rectangle(badge.x, badge.y, badge.w, badge.h, Color::new(0.04, 0.17, 0.19, 0.92));
+            draw_rectangle_lines(badge.x - 1.0, badge.y - 1.0, badge.w + 2.0, badge.h + 2.0, 1.5, Color::new(0.10, 0.06, 0.02, 0.85));
+            draw_rectangle_lines(badge.x, badge.y, badge.w, badge.h, 2.5, fade(GOLD, 0.88));
             let mut title_size = 22.0;
-            title_size *= ((badge.w - 28.0) / self.ui.measure(&name, title_size, Face::Title).max(1.0)).min(1.0);
-            self.ui.text(&name, vec2(badge.x + 16.0, badge.y + 28.0), title_size, Face::Title, GOLD, Align::Left);
-            self.ui.text(&score_line, vec2(badge.x + 16.0, badge.y + 51.0), 19.0, Face::Body, CREAM, Align::Left);
+            title_size *= ((badge.w - 30.0) / self.ui.measure(&name, title_size, Face::Title).max(1.0)).min(1.0);
+            self.ui.text(&name, vec2(badge.x + 16.0, badge.y + 27.0), title_size, Face::Title, GOLD, Align::Left);
+            self.ui.text(&score_line, vec2(badge.x + 16.0, badge.y + 50.0), 19.0, Face::Body, CREAM, Align::Left);
             slot = 1;
         }
         if self.ui.button(&self.tex, big(slot), "Новогодние уровни", true) {
@@ -780,13 +788,13 @@ impl App {
         title_size *= (336.0 / self.ui.measure(&name, title_size, Face::Title).max(1.0)).min(1.0);
         self.ui.text(&name, vec2(mid, 172.0), title_size, Face::Title, GOLD, Align::Center);
         for (i, label) in ["На выживание", "На счёт"].into_iter().enumerate() {
-            let r = Rect::new(mid - 168.0 + 174.0 * i as f32, 188.0, 162.0, 42.0);
+            let r = Rect::new(mid - 168.0 + 174.0 * i as f32, 192.0, 162.0, 40.0);
             if self.choice(r, label, self.survival == (i == 0)) {
                 self.survival = i == 0;
             }
         }
         for (i, label) in RANKS.into_iter().enumerate() {
-            let at = vec2(mid - 168.0 + 174.0 * (i % 2) as f32, 244.0 + 46.0 * (i / 2) as f32);
+            let at = vec2(mid - 168.0 + 174.0 * (i % 2) as f32, 244.0 + 44.0 * (i / 2) as f32);
             if self.choice(Rect::new(at.x, at.y, 162.0, 38.0), label, self.rank == i) {
                 self.rank = i;
             }
@@ -802,20 +810,20 @@ impl App {
             let at = vec2(mid, 354.0 + 22.0 * i as f32);
             self.ui.text(line, at, size, Face::Body, CREAM, Align::Center);
         }
-        draw_rectangle(mid - 166.0, 386.0, 332.0, 1.5, fade(GOLD, 0.35));
+        draw_rectangle(mid - 166.0, 392.0, 332.0, 1.5, fade(GOLD, 0.35));
         let play = self.gauntlet_play();
         let table = self.profile.tables.get(&play.table_key()).cloned().unwrap_or_default();
-        self.ui.text("Лучшие результаты", vec2(mid, 414.0), 25.0, Face::Title, GOLD, Align::Center);
+        self.ui.text("Лучшие результаты", vec2(mid, 422.0), 25.0, Face::Title, GOLD, Align::Center);
         if table.is_empty() {
-            self.ui.text("Пока пусто — ставьте первый!", vec2(mid, 452.0), 21.0, Face::Body, CREAM, Align::Center);
+            self.ui.text("Пока пусто — ставьте первый!", vec2(mid, 462.0), 21.0, Face::Body, CREAM, Align::Center);
         }
         for (i, e) in table.iter().take(4).enumerate() {
-            let y = 440.0 + 23.0 * i as f32;
+            let y = 448.0 + 21.0 * i as f32;
             let (l, r) = (mid - 166.0, mid + 166.0);
             self.ui.text(&format!("{}. {}", i + 1, e.name), vec2(l, y), 20.0, Face::Body, CREAM, Align::Left);
             self.ui.text(&number(e.score), vec2(r, y), 20.0, Face::Body, GOLD, Align::Right);
         }
-        let go = Rect::new(mid - 125.0, 526.0, 250.0, 56.0);
+        let go = Rect::new(mid - 125.0, 528.0, 250.0, 56.0);
         if self.ui.button(&self.tex, go, "Играть", true) {
             self.request(play);
         } else if self.back_at(40.0) {
@@ -826,10 +834,11 @@ impl App {
     /// Переключатель из группы: выбранный подсвечен золотом.
     fn choice(&mut self, r: Rect, label: &str, on: bool) -> bool {
         let (over, hit) = self.ui.area(r);
-        let fill = if on { Color::new(0.72, 0.42, 0.06, 0.9) } else { Color::new(0.02, 0.08, 0.06, 0.65) };
+        let fill = if on { Color::new(0.72, 0.42, 0.06, 0.92) } else { Color::new(0.02, 0.08, 0.07, 0.72) };
+        draw_rectangle(r.x + 2.0, r.y + 2.0, r.w, r.h, Color::new(0.0, 0.0, 0.0, 0.25));
         draw_rectangle(r.x, r.y, r.w, r.h, fill);
-        let edge = if on { GOLD } else if over { CREAM } else { Color::new(0.45, 0.45, 0.38, 1.0) };
-        draw_rectangle_lines(r.x, r.y, r.w, r.h, 3.0, edge);
+        let edge = if on { GOLD } else if over { CREAM } else { Color::new(0.50, 0.50, 0.42, 0.9) };
+        draw_rectangle_lines(r.x, r.y, r.w, r.h, 2.0, edge);
         let mut size = r.h * 0.50;
         size *= ((r.w - 18.0) / self.ui.measure(label, size, Face::Title).max(1.0)).min(1.0);
         let at = vec2(r.x + r.w / 2.0, r.y + r.h / 2.0 + size * 0.32);
@@ -857,7 +866,7 @@ impl App {
         let panel = Rect::new(90.0, 152.0, 1100.0, 486.0);
         self.ui.panel(&self.tex, panel);
         let map = self.lib.maps[self.map].graphics.id.clone();
-        let mut top = 234.0;
+        let mut top = 228.0;
         let key = match self.tab {
             Tab::NewYear => "newyear".to_owned(),
             Tab::Classic => "classic".to_owned(),
@@ -867,7 +876,7 @@ impl App {
         if matches!(self.tab, Tab::Survival | Tab::Practice) {
             let count = self.lib.maps.len();
             let (left_x, right_x, name_mid, max_name_w) = if self.tab == Tab::Practice {
-                (150.0, 554.0, 379.0, 324.0)
+                (150.0, 534.0, 369.0, 304.0)
             } else {
                 (390.0, 834.0, W / 2.0, 360.0)
             };
@@ -883,7 +892,7 @@ impl App {
             self.ui.text(&name, vec2(name_mid, 234.0), name_size, Face::Title, GOLD, Align::Center);
             if self.tab == Tab::Practice {
                 for (i, label) in RANKS.into_iter().enumerate() {
-                    let r = Rect::new(628.0 + 127.0 * i as f32, 205.0, 119.0, 40.0);
+                    let r = Rect::new(612.0 + 131.0 * i as f32, 204.0, 123.0, 42.0);
                     if self.choice(r, label, self.rank == i) {
                         self.rank = i;
                     }
@@ -900,7 +909,7 @@ impl App {
         for (i, e) in rows.iter().enumerate() {
             let y = top + step * i as f32;
             if i % 2 == 0 {
-                draw_rectangle(154.0, y - step * 0.70, 972.0, step * 0.94, Color::new(0.0, 0.04, 0.03, 0.28));
+                draw_rectangle(154.0, y - step * 0.68, 972.0, step * 0.90, Color::new(0.0, 0.04, 0.03, 0.28));
             }
             let color = if i == 0 { GOLD } else { CREAM };
             let size = (step * 0.70).min(26.0);
@@ -961,7 +970,9 @@ impl App {
         draw_rectangle_lines(field.x, field.y, field.w, field.h, 3.0, edge);
         let caret = if self.editing_name && self.time % 1.0 < 0.5 { "|" } else { "" };
         let text = format!("{}{caret}", self.profile.player);
-        self.ui.text(&text, vec2(field.x + 16.0, field.y + 33.0), 27.0, Face::Body, CREAM, Align::Left);
+        let mut text_size = 27.0;
+        text_size *= ((field.w - 32.0) / self.ui.measure(&text, text_size, Face::Body).max(1.0)).min(1.0);
+        self.ui.text(&text, vec2(field.x + 16.0, field.y + 33.0), text_size, Face::Body, CREAM, Align::Left);
         let note = "Под этим именем записываются рекорды";
         self.ui.text(note, vec2(field.x, field.y + 72.0), 19.0, Face::Body, DIM, Align::Left);
         self.edit_name();
@@ -1000,8 +1011,8 @@ impl App {
         self.backdrop(0.35);
         self.heading("Как играть");
         self.ui.panel(&self.tex, Rect::new(90.0, 98.0, 1100.0, 540.0));
-        self.ui.text("Управление", vec2(160.0, 174.0), 28.0, Face::Title, GOLD, Align::Left);
-        self.ui.text("Бонусы", vec2(710.0, 174.0), 28.0, Face::Title, GOLD, Align::Left);
+        self.ui.text("Управление", vec2(160.0, 166.0), 28.0, Face::Title, GOLD, Align::Left);
+        self.ui.text("Бонусы", vec2(710.0, 166.0), 28.0, Face::Title, GOLD, Align::Left);
         let left = [
             ("Левая кнопка мыши", "выстрелить"),
             ("Правая кнопка", "поменять шары местами"),
@@ -1010,7 +1021,7 @@ impl App {
             ("F11", "окно / весь экран"),
         ];
         for (i, (key, what)) in left.into_iter().enumerate() {
-            let y = 212.0 + 32.0 * i as f32;
+            let y = 204.0 + 31.0 * i as f32;
             self.ui.text(key, vec2(160.0, y), 23.0, Face::Body, GOLD, Align::Left);
             self.ui.text(what, vec2(382.0, y), 23.0, Face::Body, CREAM, Align::Left);
         }
@@ -1021,7 +1032,7 @@ impl App {
             (2400.0, 0, "Прицел", "луч и быстрый выстрел"),
         ];
         for (i, (row, color, name, what)) in powers.into_iter().enumerate() {
-            let y = 212.0 + 43.0 * i as f32;
+            let y = 206.0 + 40.0 * i as f32;
             let at = vec2(730.0, y - 7.0);
             let x = 48.0 * color as f32;
             sprite(&self.tex.objects, Rect::new(x, 0.0, 48.0, 48.0), at, Vec2::splat(40.0), 0.0, WHITE);
@@ -1029,8 +1040,8 @@ impl App {
             self.ui.text(name, vec2(764.0, y), 23.0, Face::Body, GOLD, Align::Left);
             self.ui.text(what, vec2(900.0, y), 23.0, Face::Body, CREAM, Align::Left);
         }
-        draw_rectangle(160.0, 362.0, 960.0, 1.5, fade(GOLD, 0.35));
-        self.ui.text("Как набрать больше очков", vec2(W / 2.0, 398.0), 32.0, Face::Title, GOLD, Align::Center);
+        draw_rectangle(160.0, 358.0, 960.0, 1.5, fade(GOLD, 0.35));
+        self.ui.text("Как набрать больше очков", vec2(W / 2.0, 394.0), 32.0, Face::Title, GOLD, Align::Center);
         let tips = [
             "Собирайте три и больше шаров одного цвета. Заполните шкалу — новые шары перестанут выкатываться.",
             "Комбо: если после взрыва сошлись одинаковые шары, взорвутся и они. Каждая ступень комбо — ещё +100.",
@@ -1040,7 +1051,7 @@ impl App {
             "Каждые 50 000 очков — новая жизнь. Жизни в конце кампании превращаются в очки: 50 000 за каждую.",
         ];
         for (i, tip) in tips.into_iter().enumerate() {
-            let y = 432.0 + 28.0 * i as f32;
+            let y = 428.0 + 27.0 * i as f32;
             self.ui.text(tip, vec2(W / 2.0, y), 20.0, Face::Body, CREAM, Align::Center);
         }
         if self.back_at(90.0) {
@@ -1095,9 +1106,9 @@ impl App {
             Overlay::PauseSettings => {
                 self.shade();
                 let r = Rect::new(290.0, 118.0, 700.0, 484.0);
-                self.settings_panel(r, 44.0);
+                self.settings_panel(r, 40.0);
                 self.ui.text("Настройки", vec2(W / 2.0, r.y + 84.0), 44.0, Face::Title, GOLD, Align::Center);
-                let ok = Rect::new(W / 2.0 - 120.0, r.y + r.h - 106.0, 240.0, 56.0);
+                let ok = Rect::new(W / 2.0 - 120.0, r.y + r.h - 110.0, 240.0, 56.0);
                 if self.ui.button(&self.tex, ok, "Готово", true) || is_key_pressed(KeyCode::Escape) {
                     self.storage.store_profile(&self.profile);
                     self.overlay = Overlay::Pause;
@@ -1119,11 +1130,9 @@ impl App {
         if !playing {
             self.ui.mouse = Vec2::splat(-1e4);
         }
-        let menu = game.draw(&mut self.ui, &self.tex, playing);
+        let snow = (self.profile.options.snow && game.newyear).then_some(&self.snow);
+        let menu = game.draw(&mut self.ui, &self.tex, playing, snow);
         self.ui.mouse = mouse;
-        if self.profile.options.snow && game.newyear {
-            self.snow.draw(&self.tex, 0.35);
-        }
         let pause = is_key_pressed(KeyCode::Escape) || is_key_pressed(KeyCode::Space);
         if playing && (menu || pause) {
             self.audio.stop_rolling();
@@ -1177,6 +1186,7 @@ impl App {
 
     fn report_overlay(&mut self) {
         self.shade();
+        self.fx.draw(&self.tex);
         let Overlay::Report(report) = &self.overlay else { return };
         let (festive, age) = (report.festive || (report.place == Some(0) && !report.first), report.age);
         let dense = report.lines.len() >= 7;

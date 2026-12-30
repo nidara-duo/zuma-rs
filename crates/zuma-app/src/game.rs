@@ -12,7 +12,7 @@ use zuma_sim::{
 
 use crate::assets::{LEVELS_PER_RANK, Library, RANKS, Textures, to_screen, to_sim};
 use crate::audio::{Audio, Music};
-use crate::fx::{Fx, TINTS};
+use crate::fx::{Fx, Snow, TINTS};
 use crate::save::{Play, SavedGame};
 use crate::ui::{Align, CREAM, Face, GOLD, H, Ui, W, clock, fade, image, number, scatter, sprite};
 
@@ -372,7 +372,7 @@ impl Game {
     // ------------------------------------------------------------ рисование
 
     /// Рисует поле и HUD. Возвращает `true`, если нажата кнопка «Меню».
-    pub fn draw(&self, ui: &mut Ui, tex: &Textures, live_aim: bool) -> bool {
+    pub fn draw(&self, ui: &mut Ui, tex: &Textures, live_aim: bool, snow: Option<&Snow>) -> bool {
         // На паузе показываем последнее состояние без дрожания.
         let alpha = self.acc.clamp(0.0, 1.0);
         match &self.background {
@@ -409,6 +409,9 @@ impl Game {
             draw_ball(tex, b.color, 24.0, pos, angle);
         }
         self.fx.draw(tex);
+        if let Some(snow) = snow {
+            snow.draw(tex, 0.35);
+        }
         let menu = self.draw_hud(ui, tex);
         self.draw_intro(ui);
         self.fx.draw_labels(ui);
@@ -684,7 +687,8 @@ fn plate(ui: &Ui, text: &str, x: f32, left: bool) {
     let size = 20.0;
     let w = ui.measure(text, size, Face::Body) + 24.0;
     let from = if left { x } else { x - w };
-    draw_rectangle(from, 668.0, w, 28.0, Color::new(0.03, 0.05, 0.10, 0.68));
+    draw_rectangle(from, 668.0, w, 28.0, Color::new(0.03, 0.05, 0.10, 0.72));
+    draw_rectangle_lines(from, 668.0, w, 28.0, 1.5, fade(GOLD, 0.55));
     ui.text(text, vec2(from + 12.0, 689.0), size, Face::Body, CREAM, Align::Left);
 }
 
