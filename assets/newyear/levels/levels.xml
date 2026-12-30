@@ -78,18 +78,18 @@
 	<TreasurePoint x="655" y="330" dist1="55" />
 </Graphics>
 
-<Settings id="ny01" speed="0.38" start="26" score="900" colors="4" repeat="58" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="55" />
-<Settings id="ny02" speed="0.40" start="26" score="1200" colors="4" repeat="56" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="65" />
-<Settings id="ny03" speed="0.39" start="24" score="1400" colors="4" repeat="55" danger="480" slowdistance="440" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="75" />
-<Settings id="ny04" speed="0.42" start="26" score="1600" colors="4" repeat="54" danger="480" slowdistance="460" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="80" />
-<Settings id="ny05" speed="0.42" start="30" score="2000" colors="5" repeat="54" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="100" />
-<Settings id="ny06" speed="0.44" start="28" score="2200" colors="5" repeat="53" danger="500" slowdistance="460" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="110" />
-<Settings id="ny07" speed="0.32" start="16" score="2400" colors="5" repeat="54" danger="400" slowdistance="380" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="125" />
-<Settings id="ny08" speed="0.46" start="32" score="2600" colors="5" repeat="52" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="125" />
-<Settings id="ny09" speed="0.46" start="32" score="2800" colors="6" repeat="52" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="145" />
-<Settings id="ny10" speed="0.48" start="34" score="3100" colors="6" repeat="51" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="155" />
-<Settings id="ny11" speed="0.44" start="24" score="3200" colors="6" repeat="56" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="175" />
-<Settings id="ny12" speed="0.52" start="28" score="3800" colors="6" repeat="50" danger="480" slowdistance="460" slowfactor="4.5" firespeed="8.5" mergespeed="0.07" powerfreq="1800" partime="195" />
+<Settings id="ny01" speed="0.48" start="26" score="900" colors="4" repeat="58" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="55" />
+<Settings id="ny02" speed="0.50" start="26" score="1200" colors="4" repeat="56" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="65" />
+<Settings id="ny03" speed="0.48" start="24" score="1400" colors="4" repeat="55" danger="480" slowdistance="440" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="75" />
+<Settings id="ny04" speed="0.52" start="26" score="1600" colors="4" repeat="54" danger="480" slowdistance="460" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="80" />
+<Settings id="ny05" speed="0.52" start="30" score="2000" colors="5" repeat="54" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="100" />
+<Settings id="ny06" speed="0.55" start="28" score="2200" colors="5" repeat="53" danger="500" slowdistance="460" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="110" />
+<Settings id="ny07" speed="0.40" start="16" score="2400" colors="5" repeat="54" danger="400" slowdistance="380" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="125" />
+<Settings id="ny08" speed="0.58" start="32" score="2600" colors="5" repeat="52" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="125" />
+<Settings id="ny09" speed="0.58" start="32" score="2800" colors="6" repeat="52" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="145" />
+<Settings id="ny10" speed="0.60" start="34" score="3100" colors="6" repeat="51" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="155" />
+<Settings id="ny11" speed="0.54" start="24" score="3200" colors="6" repeat="56" firespeed="8.5" mergespeed="0.07" powerfreq="1800" slowfactor="4.5" partime="175" />
+<Settings id="ny12" speed="0.66" start="28" score="3800" colors="6" repeat="50" danger="480" slowdistance="460" slowfactor="4.5" firespeed="8.5" mergespeed="0.07" powerfreq="1800" partime="195" />
 
 <StageProgression stage1="ny01,ny02,ny03,ny04,ny05,ny06,ny07,ny08,ny09,ny10,ny11,ny12" diffi1="ny01,ny02,ny03,ny04,ny05,ny06,ny07,ny08,ny09,ny10,ny11,ny12" />
 </Levels>

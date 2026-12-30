@@ -60,9 +60,9 @@ const LADDER: usize = 28;
 
 fn settings(id: &str, t: f32, dual: bool) -> String {
     let (speed, start, danger) = if dual {
-        (0.28 + 0.09 * t, 15.0 + 3.0 * t, 400)
+        (0.34 + 0.11 * t, 15.0 + 3.0 * t, 400)
     } else {
-        (0.38 + 0.16 * t, 24.0 + 8.0 * t, 480)
+        (0.46 + 0.20 * t, 24.0 + 8.0 * t, 480)
     };
     let score = ((900.0 + 2900.0 * t) / 100.0).round() * 100.0;
     format!(
