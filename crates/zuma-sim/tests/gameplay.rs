@@ -415,6 +415,43 @@ fn offscreen_spawn_balls_cannot_be_hit_or_matched() {
 }
 
 #[test]
+fn offscreen_balls_disappear_after_gauge_is_full() {
+    // Путь начинается сверху за экраном (y = -80) и входит в видимую область на y = 24.
+    let raw: Vec<_> = (0..400).map(|i| (Vec2::new(320.0, -80.0 + i as f32), false, 1)).collect();
+    let path = Arc::new(CurvePath::from_points(&raw).unwrap());
+    let board_def = BoardDef {
+        curves: vec![path],
+        frog: Vec2::new(320.0, 240.0),
+        treasures: Vec::new(),
+        mode: GameMode::Practice,
+        levels: vec![quiet()],
+        bounds: (Vec2::new(-124.0, -20.0), Vec2::new(769.0, 500.0)),
+        play_bounds: (Vec2::new(-92.0, 24.0), Vec2::new(737.0, 467.0)),
+    };
+    let mut board = Board::new(&board_def, 0, 1);
+    board.phase = Phase::Playing;
+    // Два шара за пределами поля (wp < 0 и y < 24) и один видимый (y = 120).
+    board.curves[0].balls = vec![ball(1, 0, -20.0), ball(2, 1, 60.0), ball(3, 2, 200.0)];
+    board.curves[0].balls[1].touching = true;
+    board.score = board.gauge_to;
+
+    let events = run(&mut board, 1);
+    assert!(board.target_reached.is_some());
+    assert!(events.iter().any(|e| matches!(e, SimEvent::TargetReached)));
+    // Скрытые шары исчезли сразу, видимый остался.
+    assert_eq!(board.curves[0].balls.len(), 1);
+    assert_eq!(board.curves[0].balls[0].id, BallId(3));
+    assert!(matches!(board.phase, Phase::Playing));
+
+    // Откатываем последний шар за край поля — он исчезает и засчитывается победа.
+    board.curves[0].balls[0].wp = 90.0; // y = 10 < 24
+    let events = run(&mut board, 1);
+    assert!(board.curves[0].is_empty());
+    assert!(events.iter().any(|e| matches!(e, SimEvent::LevelCleared)));
+    assert!(matches!(board.phase, Phase::Outro { .. }));
+}
+
+#[test]
 fn wrong_color_before_existing_triple_does_not_explode_it() {
     let mut board = staged(&[(1, 900.0), (1, 932.0), (1, 964.0)]);
     // Сбрасываем touching на первом шаре, имитируя край разрыва.

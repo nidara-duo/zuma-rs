@@ -397,7 +397,7 @@ fn heart_outline() -> Vec<Vec2> {
 
 fn mother_heart() -> Level {
     let center = vec2(322.0, 272.0);
-    let s = Spiral { center, start: -58.0, turns: 1.72, spacing: 46.0 };
+    let s = Spiral { center, start: -58.0, turns: 1.15, spacing: 46.0 };
     let path = enter(vec2(330.0, -70.0), vec2(0.35, 1.0), spiral_in(&heart_outline(), &s));
     Level {
         id: "ny05",

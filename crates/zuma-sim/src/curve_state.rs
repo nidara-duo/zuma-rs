@@ -147,6 +147,21 @@ impl CurveState {
         self.balls.is_empty() && self.merging.is_empty()
     }
 
+    /// Удаляет шары, оказавшиеся за пределами видимого поля.
+    /// Используется после заполнения шкалы Zuma, чтобы не ждать возвращения
+    /// откатившихся или ещё не вышедших шаров.
+    pub fn discard_offscreen(&mut self, play_bounds: (Vec2, Vec2)) {
+        let before = self.balls.len();
+        self.balls.retain(|b| path_in_play(&self.path, b, play_bounds));
+        if self.balls.len() == before {
+            return;
+        }
+        match self.balls.first_mut() {
+            Some(first) => first.touching = false,
+            None => self.merging.clear(),
+        }
+    }
+
     pub fn is_rolling(&self) -> bool {
         self.roll_left > 0.0
     }

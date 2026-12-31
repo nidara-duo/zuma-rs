@@ -264,6 +264,12 @@ impl Board {
         self.spawn_power_ups();
         self.update_coin(events);
         self.update_gauge(events);
+        if self.target_reached.is_some() {
+            let play_bounds = self.active_play_bounds();
+            for curve in &mut self.curves {
+                curve.discard_offscreen(play_bounds);
+            }
+        }
         self.fix_frog_colors();
         self.update_danger(events);
         self.check_end(events);
