@@ -257,7 +257,10 @@ impl Library {
         let dir = self.level_dir(map);
         let load = |name: &Option<String>, ext: &str| {
             let path = resolve(&dir, &format!("{}.{ext}", name.as_ref()?))?;
-            decode(&path).map(|img| upload(&img))
+            decode(&path).map(|mut img| {
+                soften_backdrop(&mut img);
+                upload(&img)
+            })
         };
         (load(&map.graphics.image, "jpg"), load(&map.graphics.image_top, "png"))
     }
@@ -272,11 +275,12 @@ impl Library {
         };
         let img = decode(&path)?;
         // У трёх двухкривых карт миниатюр нет: уменьшаем сам фон.
-        let small = if img.width() > 600 {
+        let mut small = if img.width() > 600 {
             image::imageops::thumbnail(&img, 480, 270)
         } else {
             img
         };
+        soften_backdrop(&mut small);
         Some(upload(&small))
     }
 }
@@ -317,6 +321,28 @@ fn bleed_edges(img: &mut RgbaImage) {
         }
         let mean = |s: u32| s.checked_div(n).map_or(0, |v| v as u8);
         px.0 = [mean(sum[0]), mean(sum[1]), mean(sum[2]), 0];
+    }
+}
+
+/// Приглушает яркость, контраст и насыщенность фонов, чтобы они не рябили
+/// в глазах и не отвлекали от шаров. Прозрачные пиксели накладок не трогаем.
+pub fn soften_backdrop(img: &mut RgbaImage) {
+    const SATURATION: f32 = 0.72;
+    const CONTRAST_SCALE: f32 = 0.54;
+    const LIFT: f32 = 0.025;
+    for px in img.pixels_mut() {
+        if px.0[3] == 0 {
+            continue;
+        }
+        let r = f32::from(px.0[0]) / 255.0;
+        let g = f32::from(px.0[1]) / 255.0;
+        let b = f32::from(px.0[2]) / 255.0;
+        let luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        let tone = |c: f32| {
+            let muted = luma + (c - luma) * SATURATION;
+            ((muted * CONTRAST_SCALE + LIFT).clamp(0.0, 1.0) * 255.0).round() as u8
+        };
+        px.0 = [tone(r), tone(g), tone(b), px.0[3]];
     }
 }
 
@@ -366,6 +392,9 @@ impl Loader {
             std::thread::spawn(move || {
                 let img = path.and_then(|p| decode(&p)).map(|mut img| {
                     bleed_edges(&mut img);
+                    if file == "images/menu.jpg" {
+                        soften_backdrop(&mut img);
+                    }
                     img
                 });
                 let _ = tx.send(Loaded::Image(i, img));
@@ -546,5 +575,25 @@ mod tests {
         let p = vec2(327.0, 233.0);
         assert!(to_sim(to_screen(p)).distance(p) < 1e-3);
         assert_eq!(to_screen(vec2(-104.0, 0.0)), vec2(0.0, 0.0));
+    }
+
+    #[test]
+    fn soften_backdrop_dims_softens_and_keeps_alpha() {
+        let mut img = RgbaImage::new(4, 1);
+        img.put_pixel(0, 0, image::Rgba([255, 255, 255, 255]));
+        img.put_pixel(1, 0, image::Rgba([0, 0, 0, 255]));
+        img.put_pixel(2, 0, image::Rgba([255, 0, 0, 128]));
+        img.put_pixel(3, 0, image::Rgba([200, 100, 50, 0]));
+        soften_backdrop(&mut img);
+        let white = img.get_pixel(0, 0).0;
+        let black = img.get_pixel(1, 0).0;
+        let red = img.get_pixel(2, 0).0;
+        let clear = img.get_pixel(3, 0).0;
+        assert!(white[0] < 160 && white[0] == white[1] && white[1] == white[2]);
+        assert!(black[0] < 16 && white[0] - black[0] < 150);
+        assert_eq!(white[3], 255);
+        assert_eq!(red[3], 128);
+        assert!(red[0] < 130 && red[1] > black[1]);
+        assert_eq!(clear, [200, 100, 50, 0]);
     }
 }

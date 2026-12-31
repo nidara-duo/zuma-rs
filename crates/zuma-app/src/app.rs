@@ -454,7 +454,7 @@ impl App {
             draw_rectangle(0.0, 0.0, W, H, Color::new(0.01, 0.03, 0.10, dim));
         }
         if self.profile.options.snow {
-            self.snow.draw(&self.tex, 0.9);
+            self.snow.draw(&self.tex, 0.60);
         }
     }
 
@@ -636,7 +636,7 @@ impl App {
         let (over, hit) = if open { self.ui.area(r) } else { (false, false) };
         draw_rectangle(r.x + 4.0, r.y + 5.0, r.w, r.h, Color::new(0.0, 0.0, 0.0, 0.45));
         match self.thumb(id, budget) {
-            Some(t) => image(&t, r, if open { WHITE } else { Color::new(0.32, 0.36, 0.48, 1.0) }),
+            Some(t) => image(&t, r, if open { WHITE } else { Color::new(0.44, 0.48, 0.60, 1.0) }),
             // Миниатюры нет только у «Космоса» из старого набора: рисуем звёзды.
             None => {
                 draw_rectangle(r.x, r.y, r.w, r.h, Color::new(0.02, 0.03, 0.10, 1.0));
@@ -675,7 +675,7 @@ impl App {
     fn levels_screen(&mut self, id: CampaignId) {
         let mut budget = 1;
         let unlocked = self.profile.unlocked(id.key());
-        self.backdrop(0.35);
+        self.backdrop(0.22);
         let mut chosen = None;
         match id {
             CampaignId::NewYear => {
@@ -751,7 +751,7 @@ impl App {
 
     fn gauntlet_screen(&mut self) {
         self.audio.music(Music::Gauntlet);
-        self.backdrop(0.45);
+        self.backdrop(0.30);
         self.heading("Игра на рекорд");
         let mut budget = 1;
         let pages = self.lib.maps.len().div_ceil(MAPS_PER_PAGE);
@@ -850,7 +850,7 @@ impl App {
 
     fn records_screen(&mut self) {
         self.audio.music(Music::Menu);
-        self.backdrop(0.45);
+        self.backdrop(0.30);
         self.heading("Рекорды");
         let tabs = [
             ("Новогодние уровни", Tab::NewYear),
@@ -953,7 +953,7 @@ impl App {
 
     fn settings_screen(&mut self) {
         self.audio.music(Music::NewYear);
-        self.backdrop(0.35);
+        self.backdrop(0.22);
         self.heading("Настройки");
         let r = Rect::new(290.0, 108.0, 700.0, 496.0);
         self.settings_panel(r, 0.0);
@@ -1008,7 +1008,7 @@ impl App {
 
     fn help_screen(&mut self) {
         self.audio.music(Music::Menu);
-        self.backdrop(0.35);
+        self.backdrop(0.22);
         self.heading("Как играть");
         self.ui.panel(&self.tex, Rect::new(90.0, 98.0, 1100.0, 540.0));
         self.ui.text("Управление", vec2(160.0, 166.0), 28.0, Face::Title, GOLD, Align::Left);

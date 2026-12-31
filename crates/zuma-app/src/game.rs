@@ -410,7 +410,7 @@ impl Game {
         }
         self.fx.draw(tex);
         if let Some(snow) = snow {
-            snow.draw(tex, 0.35);
+            snow.draw(tex, 0.22);
         }
         let menu = self.draw_hud(ui, tex);
         self.draw_intro(ui);
@@ -426,8 +426,8 @@ impl Game {
             let depth = 0.2 + h(3);
             let x = (h(1) * W + self.stars_shift * depth) % W;
             let size = 3.0 + 9.0 * h(4) * depth;
-            let twinkle = 0.6 + 0.4 * (self.time * (1.0 + h(5)) + h(6) * TAU).sin();
-            let color = Color::new(0.75 + 0.25 * h(7), 0.85, 1.0, twinkle);
+            let twinkle = 0.35 + 0.25 * (self.time * (1.0 + h(5)) + h(6) * TAU).sin();
+            let color = Color::new(0.70 + 0.20 * h(7), 0.78, 0.92, twinkle);
             sprite(&tex.glow, glow, vec2(x, h(2) * H), Vec2::splat(size), 0.0, color);
         }
     }
